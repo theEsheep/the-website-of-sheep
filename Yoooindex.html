@@ -1,0 +1,4107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深渊档案：因斯茅斯综合征 | 湮灭版</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Noto+Serif+SC:wght@300;400;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: #0a0a0a;
+            color: #b0b0b0;
+            font-family: 'Noto Serif SC', serif;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+        
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 50% 50%, #0f2a1a 0%, #050505 100%);
+        }
+        
+        .blood-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 3s;
+            background: radial-gradient(circle at 20% 30%, rgba(60,10,10,0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .blood-overlay.active { opacity: 1; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+        
+        .hud {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 10px;
+            padding: 20px;
+            background: rgba(10,20,10,0.85);
+            border: 1px solid #2a3f2a;
+        }
+        
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .stat-label { 
+            font-size: 0.75rem; 
+            opacity: 0.7; 
+            text-transform: uppercase;
+            font-family: 'Courier Prime', monospace;
+            letter-spacing: 2px;
+            color: #5a6a5a;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #111;
+            border: 1px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: all 0.5s ease;
+        }
+        
+        .sanity-fill { 
+            background: linear-gradient(90deg, #2a1010, #3a2020, #1a2a1a, #2a3f2a);
+            box-shadow: 0 0 8px rgba(100,150,100,0.3);
+        }
+        .hp-fill { background: #2a1515; }
+        .time-fill { background: #15152a; }
+        
+        .main-panel {
+            background: rgba(10,15,10,0.9);
+            border: 1px solid #2a2a2a;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .scene-viewer {
+            width: 100%;
+            height: 220px;
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .scene-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            filter: grayscale(20%) contrast(105%) brightness(65%);
+        }
+        
+        .location-title {
+            color: #5a7a5a;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Courier Prime', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        #narrative {
+            margin-bottom: 25px;
+            line-height: 2;
+            text-align: justify;
+            font-size: 1.05rem;
+            position: relative;
+            padding: 20px;
+            background: rgba(5,10,5,0.4);
+            border-left: 2px solid #2a2a2a;
+            color: #9aaa9a;
+            min-height: 150px;
+        }
+        
+        .insight-box {
+            display: none;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(30,30,40,0.4);
+            border-left: 3px solid #444;
+            animation: slideIn 0.5s;
+        }
+        .insight-box.show { display: block; }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            background: rgba(15,25,15,0.7);
+            border: 1px solid #2a3f2a;
+            color: #7a9a7a;
+            padding: 14px 20px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+        }
+        
+        .action-btn:hover {
+            background: rgba(25,40,25,0.9);
+            border-color: #3d5a4e;
+            color: #a0cfa0;
+            padding-left: 25px;
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+            border-color: #1a1a1a;
+        }
+        
+        .action-btn.used {
+            opacity: 0.35;
+            border-color: #1a1a1a;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(10,15,10,0.9);
+            border: 1px solid #2a2a2a;
+            padding: 20px;
+        }
+        
+        .panel-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #555;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 8px;
+            font-family: 'Courier Prime', monospace;
+            letter-spacing: 2px;
+        }
+        
+        .clue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .clue-item {
+            background: rgba(15,20,15,0.7);
+            border: 1px solid #2a2a2a;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .clue-item:hover { 
+            background: rgba(25,35,25,0.9); 
+            border-color: #3d4a3e;
+        }
+        
+        .clue-thumb {
+            width: 40px;
+            height: 40px;
+            background: #111;
+            border: 1px solid #2a2a2a;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .clue-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(80%) contrast(110%) brightness(70%);
+        }
+        
+        .clue-title {
+            font-size: 0.85rem;
+            color: #8a9a8a;
+            margin-bottom: 2px;
+        }
+        
+        .clue-meta {
+            font-size: 0.7rem;
+            color: #555;
+            font-family: 'Courier Prime', monospace;
+        }
+        
+        .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        
+        .inv-item {
+            aspect-ratio: 1;
+            background: rgba(15,25,15,0.7);
+            border: 1px solid #2a2a2a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.2s;
+        }
+        
+        .inv-item:hover { 
+            background: rgba(25,40,25,0.9); 
+            border-color: #3d4a3e;
+        }
+        
+        .inv-item.tentacle {
+            border-color: #2a1a3a;
+            background: rgba(25,15,35,0.7);
+        }
+        
+        .inv-item.cthun-emblem {
+            border-color: #4a2a6a;
+            background: rgba(40,20,60,0.7);
+        }
+        
+        .inv-icon {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+        
+        .inv-name {
+            font-size: 0.65rem;
+            text-align: center;
+            color: #6a7a6a;
+        }
+        
+        .quest-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            border-left: 2px solid #2a2a2a;
+            background: rgba(15,15,15,0.4);
+            color: #666;
+        }
+        
+        .quest-item.active { border-left-color: #3a5a3a; color: #7a9a7a; }
+        .quest-item.completed { border-left-color: #2a4a2a; color: #4a6a4a; }
+        .quest-item.failed { border-left-color: #4a2a2a; color: #6a4a4a; text-decoration: line-through; }
+        
+        .quest-reward {
+            font-size: 0.7rem;
+            color: #4a5a4a;
+            margin-top: 4px;
+            font-family: 'Courier Prime', monospace;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: #111;
+            border: 1px solid #3a3a3a;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 0;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+        
+        .modal-header {
+            background: #0a0a0a;
+            padding: 20px;
+            border-bottom: 1px solid #2a2a2a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            color: #6a7a6a;
+            font-size: 1.1rem;
+            font-family: 'Courier Prime', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #444;
+        }
+        .close-modal:hover { color: #777; }
+        
+        .modal-body {
+            padding: 25px;
+            line-height: 1.8;
+        }
+        
+        .evidence-photo {
+            width: 100%;
+            height: 250px;
+            background: #080808;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a2a;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .evidence-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(80%) contrast(105%) brightness(60%);
+        }
+        
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0; right: 0;
+            background: rgba(0,0,0,0.85);
+            padding: 8px;
+            font-size: 0.75rem;
+            color: #555;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        .ending-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #050505;
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+        .ending-screen.show { display: flex; }
+        
+        .ending-content {
+            background: #0a0a0a;
+            padding: 40px;
+            border: 1px solid #2a2a2a;
+            max-width: 500px;
+        }
+        
+        .ending-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            font-family: 'Courier Prime', monospace;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+        
+        .ending-desc {
+            line-height: 2;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .quest-complete-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20,40,20,0.9);
+            border: 1px solid #3a5a3a;
+            padding: 15px 20px;
+            z-index: 4000;
+            display: none;
+            animation: slideInRight 0.5s;
+        }
+        .quest-complete-toast.show { display: block; }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .dice-roll {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10,10,10,0.95);
+            border: 2px solid #3a3a3a;
+            padding: 30px 50px;
+            z-index: 5000;
+            display: none;
+            text-align: center;
+        }
+        .dice-roll.show { display: block; }
+        
+        .dice-result {
+            font-size: 3rem;
+            color: #7a9a7a;
+            font-family: 'Courier Prime', monospace;
+            margin: 20px 0;
+        }
+        
+        .dice-text {
+            color: #9aaa9a;
+            font-size: 1rem;
+        }
+        
+        .tentacle-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30,15,40,0.9);
+            border: 1px solid #4a2a5a;
+            padding: 10px 15px;
+            z-index: 100;
+        }
+        
+        .tentacle-count {
+            color: #9a7aaa;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .hint-text {
+            font-size: 0.75rem;
+            color: #4a5a4a;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* 理智降低视觉效果 */
+        .sanity-low-effect {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+            background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(80, 0, 0, 0.3) 100%);
+        }
+        .sanity-low-effect.active { opacity: 1; }
+
+        /* 心跳动画 */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10% { transform: scale(1.02); }
+            20% { transform: scale(1); }
+            30% { transform: scale(1.02); }
+            40% { transform: scale(1); }
+        }
+
+        .heartbeat-effect {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* 屏幕扭曲效果 */
+        .distortion-effect {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 4999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 50, 0, 0.03) 2px,
+                rgba(0, 50, 0, 0.03) 4px
+            );
+        }
+        .distortion-effect.active { opacity: 1; }
+
+        /* 随机事件提示 */
+        .random-event-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(40, 20, 20, 0.95);
+            border: 1px solid #5a3a3a;
+            padding: 15px 20px;
+            z-index: 4000;
+            display: none;
+            animation: slideInRight 0.5s;
+            max-width: 300px;
+        }
+        .random-event-toast.show { display: block; }
+        .random-event-title {
+            color: #9a6a6a;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-family: 'Courier Prime', monospace;
+        }
+        .random-event-desc {
+            color: #8a8a8a;
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+
+        /* 存档按钮 */
+        .save-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(20, 30, 20, 0.9);
+            border: 1px solid #3a4a3a;
+            color: #6a8a6a;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        .save-btn:hover {
+            background: rgba(30, 50, 30, 0.9);
+            border-color: #5a7a5a;
+            color: #8aaa8a;
+        }
+
+        /* 提示按钮 */
+        .hint-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 100px;
+            background: rgba(30, 25, 20, 0.9);
+            border: 1px solid #4a3a2a;
+            color: #8a7a6a;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        .hint-btn:hover {
+            background: rgba(50, 40, 30, 0.9);
+            border-color: #6a5a4a;
+            color: #aa9a8a;
+        }
+
+        /* 提示面板 */
+        .hint-panel {
+            position: fixed;
+            bottom: 60px;
+            left: 20px;
+            background: rgba(15, 20, 15, 0.95);
+            border: 1px solid #3a3a3a;
+            padding: 15px;
+            z-index: 100;
+            display: none;
+            max-width: 300px;
+        }
+        .hint-panel.show { display: block; }
+        .hint-panel-title {
+            color: #6a7a6a;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            font-family: 'Courier Prime', monospace;
+        }
+        .hint-panel-text {
+            color: #7a8a7a;
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+
+        /* 组合按钮样式 */
+        .combine-btn {
+            background: rgba(25, 30, 25, 0.8);
+            border: 1px dashed #4a5a4a;
+            color: #6a7a6a;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .combine-btn:hover {
+            background: rgba(35, 45, 35, 0.9);
+            border-color: #5a7a5a;
+            color: #8aaa8a;
+        }
+
+        /* 选中物品高亮 */
+        .inv-item.selected {
+            border-color: #5a7a5a;
+            background: rgba(35, 55, 35, 0.8);
+            box-shadow: 0 0 10px rgba(100, 150, 100, 0.3);
+        }
+
+        /* 深渊触须小游戏 */
+        .tentacle-game {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(5, 10, 5, 0.98);
+            border: 2px solid #2a3f2a;
+            z-index: 6000;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(0, 50, 0, 0.5);
+        }
+        .tentacle-game.show { display: block; }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a3f2a;
+        }
+        
+        .game-title {
+            color: #5a7a5a;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .game-stats {
+            color: #7a9a7a;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9rem;
+        }
+        
+        #tentacle-canvas {
+            display: block;
+            background: radial-gradient(ellipse at center, #0a1a0a 0%, #050505 100%);
+            border: 1px solid #2a3f2a;
+            cursor: none;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #2a3f2a;
+        }
+        
+        .game-hint {
+            color: #4a5a4a;
+            font-size: 0.75rem;
+            font-family: 'Courier Prime', monospace;
+        }
+        
+        .game-surrender {
+            background: rgba(40, 20, 20, 0.8);
+            border: 1px solid #5a3a3a;
+            color: #9a6a6a;
+            padding: 8px 20px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        .game-surrender:hover {
+            background: rgba(60, 30, 30, 0.9);
+            border-color: #7a4a4a;
+            color: #ba8a8a;
+        }
+        
+        .game-result {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(5, 10, 5, 0.95);
+            border: 1px solid #2a3f2a;
+            padding: 30px 50px;
+            display: none;
+        }
+        .game-result.show { display: block; }
+        .game-result-title {
+            color: #5a7a5a;
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        .game-result-desc {
+            color: #7a9a7a;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        /* 克苏恩之眼小游戏 */
+        .cthun-game {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(10, 5, 15, 0.98);
+            border: 2px solid #4a3a6a;
+            z-index: 6000;
+            padding: 20px;
+            box-shadow: 0 0 50px rgba(60, 0, 100, 0.5);
+        }
+        .cthun-game.show { display: block; }
+        
+        .cthun-game .game-title {
+            color: #7a6aaa;
+        }
+        
+        .cthun-game .game-stats {
+            color: #9a8aca;
+        }
+        
+        #cthun-canvas {
+            display: block;
+            background: radial-gradient(ellipse at center, #1a0a2a 0%, #0a0510 100%);
+            border: 1px solid #4a3a6a;
+            cursor: crosshair;
+        }
+        
+        .cthun-game .game-surrender {
+            background: rgba(40, 20, 50, 0.8);
+            border: 1px solid #6a4a7a;
+            color: #9a7aaa;
+        }
+        .cthun-game .game-surrender:hover {
+            background: rgba(60, 30, 70, 0.9);
+            border-color: #8a6aaa;
+            color: #ba9aca;
+        }
+        
+        /* 克苏恩纹章计数器 */
+        .cthun-emblem-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(40, 20, 60, 0.9);
+            border: 1px solid #6a4a8a;
+            padding: 10px 15px;
+            z-index: 100;
+        }
+        
+        .cthun-emblem-count {
+            color: #9a7aca;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer" id="bg-layer"></div>
+    <div class="blood-overlay" id="blood-layer"></div>
+    <div class="sanity-low-effect" id="sanity-effect"></div>
+    <div class="distortion-effect" id="distortion-effect"></div>
+
+    <div class="random-event-toast" id="random-event-toast">
+        <div class="random-event-title">异常事件</div>
+        <div class="random-event-desc" id="random-event-text"></div>
+    </div>
+
+    <button class="save-btn" onclick="game.saveGame()">保存进度</button>
+    <button class="hint-btn" onclick="game.toggleHint()">提示</button>
+    <div class="hint-panel" id="hint-panel">
+        <div class="hint-panel-title">当前提示</div>
+        <div class="hint-panel-text" id="hint-text">探索各个场景，收集线索来寻找埃德温的下落。</div>
+    </div>
+    
+    <div class="quest-complete-toast" id="quest-toast">
+        <div style="color:#7a9a7a;font-size:0.9rem;">任务更新</div>
+        <div id="quest-toast-text" style="color:#9aaa9a;font-size:0.8rem;margin-top:5px;"></div>
+    </div>
+    
+    <div class="dice-roll" id="dice-roll">
+        <div style="color:#5a6a5a;font-size:0.8rem;text-transform:uppercase;letter-spacing:2px;">命运骰子</div>
+        <div class="dice-result" id="dice-result">🎲</div>
+        <div class="dice-text" id="dice-text">投掷中...</div>
+    </div>
+    
+    <!-- 深渊触须小游戏 -->
+    <div class="tentacle-game" id="tentacle-game">
+        <div class="game-header">
+            <div class="game-title">深渊触须</div>
+            <div class="game-stats">
+                <span id="game-timer">15.0s</span> | 
+                <span id="game-runes">符文: 0/3</span>
+            </div>
+        </div>
+        <canvas id="tentacle-canvas" width="600" height="400"></canvas>
+        <div class="game-controls">
+            <div class="game-hint">WASD/方向键 或 鼠标拖拽移动 | 小心追踪型触须和随机冲刺！</div>
+            <button class="game-surrender" onclick="game.surrenderMiniGame()">放弃抵抗</button>
+        </div>
+        <div class="game-result" id="game-result">
+            <div class="game-result-title" id="game-result-title"></div>
+            <div class="game-result-desc" id="game-result-desc"></div>
+            <button onclick="game.closeMiniGame()" style="padding:10px 30px;background:transparent;border:1px solid #3a5a3a;color:#6a8a6a;cursor:pointer;font-family:'Courier Prime',monospace;">继续</button>
+        </div>
+    </div>
+    
+    <!-- 克苏恩之眼小游戏 -->
+    <div class="cthun-game" id="cthun-game">
+        <div class="game-header">
+            <div class="game-title">克苏恩之眼</div>
+            <div class="game-stats">
+                <span id="cthun-timer">11.0s</span> | 
+                <span id="cthun-eyes">眼睛: 0/9</span>
+            </div>
+        </div>
+        <canvas id="cthun-canvas" width="600" height="400"></canvas>
+        <div class="game-controls">
+            <div class="game-hint">点击亮紫色眼睛(9个)，避开暗色假眼和红色触手！眼睛会移动！</div>
+            <button class="game-surrender" onclick="game.surrenderCthunGame()">放弃凝视</button>
+        </div>
+        <div class="game-result" id="cthun-result">
+            <div class="game-result-title" id="cthun-result-title"></div>
+            <div class="game-result-desc" id="cthun-result-desc"></div>
+            <button onclick="game.closeCthunGame()" style="padding:10px 30px;background:transparent;border:1px solid #4a3a6a;color:#8a7aaa;cursor:pointer;font-family:'Courier Prime',monospace;">继续</button>
+        </div>
+    </div>
+    
+    <div class="tentacle-counter" id="tentacle-counter" style="display:none;">
+        <div class="tentacle-count">触手: <span id="tentacle-num">0</span>/5</div>
+    </div>
+    
+    <div class="cthun-emblem-counter" id="cthun-emblem-counter" style="display:none;">
+        <div class="cthun-emblem-count">克苏恩纹章: <span id="cthun-emblem-num">0</span>/5</div>
+    </div>
+    
+    <div class="container">
+        <div class="hud">
+            <div class="stat-box">
+                <span class="stat-label">精神稳定度</span>
+                <div class="progress-bar">
+                    <div class="progress-fill sanity-fill" id="san-bar" style="width: 100%"></div>
+                </div>
+                <span id="san-text" style="font-family:'Courier Prime';font-size:0.85rem;color:#444;">稳定</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">生命体征</span>
+                <div class="progress-bar">
+                    <div class="progress-fill hp-fill" id="hp-bar" style="width: 100%"></div>
+                </div>
+                <span id="hp-text" style="font-family:'Courier Prime';font-size:0.85rem;color:#444;">正常</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">时间流逝</span>
+                <div class="progress-bar">
+                    <div class="progress-fill time-fill" id="time-bar" style="width: 0%"></div>
+                </div>
+                <span id="time-text" style="font-family:'Courier Prime';font-size:0.85rem;color:#444;">22:00</span>
+            </div>
+        </div>
+        
+        <div class="main-panel">
+            <div class="scene-viewer" id="scene-viewer">
+                <img src="" class="scene-img" id="scene-img" alt="">
+            </div>
+            
+            <div class="location-title">
+                <span id="loc-name">初始位置</span>
+                <span style="font-size:0.8rem;color:#444;" id="weather">--</span>
+            </div>
+            
+            <div id="narrative">系统初始化...</div>
+            
+            <div class="insight-box" id="insight-box">
+                <span id="insight-text"></span>
+            </div>
+            
+            <div class="actions" id="actions">
+                <div style="color:#333; text-align:center; padding:20px;">加载中...</div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-title">证据档案</div>
+                <div class="clue-list" id="clue-list">
+                    <div style="color:#2a2a2a; font-size:0.8rem; text-align:center; padding:20px;">未发现物证</div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-title">随身物品</div>
+                <div class="inv-grid" id="inv-grid"></div>
+            </div>
+            
+            <div class="panel">
+                <div class="panel-title">调查笔记</div>
+                <div id="quest-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="clue-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">物证详情</div>
+                <div class="close-modal" onclick="game.closeModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="evidence-photo" id="evidence-photo">
+                    <img src="" alt="" id="evidence-img">
+                    <div class="photo-caption" id="photo-caption">档案编号：1926-███</div>
+                </div>
+                <div id="modal-desc" style="color:#777; font-size:0.95rem;"></div>
+                <div class="modal-meta" id="modal-meta" style="margin-top:15px; padding-top:15px; border-top:1px solid #2a2a2a; font-size:0.8rem; color:#444; font-family:'Courier Prime', monospace;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="ending-screen" id="ending-screen">
+        <div class="ending-content">
+            <h1 class="ending-title" id="ending-title"></h1>
+            <p class="ending-desc" id="ending-desc"></p>
+            <button onclick="location.reload()" style="padding:12px 30px; background:transparent; border:1px solid #444; color:#555; cursor:pointer; font-family:inherit; font-size:0.9rem; text-transform:uppercase; letter-spacing:2px;">
+                重新开始
+            </button>
+        </div>
+    </div>
+
+<script>
+// 游戏数据
+const gameData = {
+    clues: {
+        diary_burned: {
+            title: '烧焦的日记残页',
+            desc: '纸张边缘呈不自然的焦黑色，字迹潦草："不要相信从海里回来的人，包括我。"背面有某种粘腻的痕迹。最后一页被撕掉了，但边缘有血迹。',
+            meta: '发现地点：壁炉 | 时间：1926.10.12',
+            img: 'images/mansion.jpg',
+            caption: '物证照片：炭化纸张',
+            insight: '他在警告我提防他自己...',
+            sanEffect: -5
+        },
+        diary_hidden: {
+            title: '日记夹层的密信',
+            desc: '在日记皮革封面的夹层中，你发现了一张折叠得很小的纸条。上面是埃德温的字迹："如果你读到这个，说明我已经不在了。去码头，找到稻草人。他在那里等你。不要相信任何从海里回来的人。"纸条背面画着一条从公馆到码头的简图。',
+            meta: '发现地点：日记夹层 | 作者：E. Winters',
+            img: 'images/mansion.jpg',
+            caption: '物证照片：密信',
+            insight: '码头...稻草人...他在那里？',
+            sanEffect: -3
+        },
+        symbol_rubbing: {
+            title: '拓印：未知符号',
+            desc: '从地下室墙壁拓印下来的图案。线条同时在多个维度延伸，盯着看会感到眩晕。中央是八角星形，周围环绕着类似触须的纹路。这些符号似乎与某种召唤仪式有关。',
+            meta: '发现地点：地下室墙壁 | 材质：非欧几里得几何',
+            img: 'images/basement.jpg',
+            caption: '物证照片：符号拓印',
+            insight: '这不是人类应该看见的几何图形...',
+            sanEffect: -8
+        },
+        key_silver: {
+            title: '锈蚀的金属钥匙',
+            desc: '原本应该是银色的金属，现在覆盖着病态的绿色铜锈。握在手中时，隐约能听到远处传来的咏唱声。钥匙齿的形状不像是为了开锁，更像是...咬合。钥匙柄上刻着微小的字母："E.W."',
+            meta: '发现地点：日记夹层 | 异常：放射性微光',
+            img: 'images/basement.jpg',
+            caption: '物证照片：金属钥匙',
+            insight: '埃德温的钥匙...',
+            sanEffect: -5
+        },
+        photo_crowd: {
+            title: '褪色的集体照',
+            desc: '拍摄于码头。人群中所有人的脖子都以不可能的角度仰望天空，嘴巴张得过大。海面上有一个模糊的黑影，不像是船只。照片背面写着："1926.10.11，大渊召唤前夕"。',
+            meta: '发现地点：书房抽屉 | 拍摄时间：1926.10.11',
+            img: 'images/dock.jpg',
+            caption: '物证照片：码头庆典',
+            insight: '他们在看什么？或者说...在等什么？',
+            sanEffect: -5
+        },
+        audio_tape: {
+            title: '录音带《潮汐》',
+            desc: '前段是正常的海浪声，2分33秒后变成了生物的呼吸声，以及千万人合唱的低语。听到最后，你会发现呼吸声和自己的心跳同步了。磁带标签上有一行小字："给未来的我"。',
+            meta: '发现地点：书房 | 时长：3:33',
+            img: 'images/study.jpg',
+            caption: '物证照片：磁带',
+            insight: '我的心脏...什么时候被控制的？',
+            sanEffect: -10
+        },
+        medical_report: {
+            title: '病历档案',
+            desc: '描述了一种"遗传性退行性疾病"：患者眼球突出，皮肤呈现灰绿色并带有鳞片质感，颈部出现褶皱（鳃的原型）。最后一张照片被撕掉了，但病历编号是E.W.-1926。',
+            meta: '发现地点：诊所废墟 | 医师：A. Marsh',
+            img: 'images/clinic.jpg',
+            caption: '物证照片：医疗档案',
+            insight: '埃德温的病历...他也被感染了？',
+            sanEffect: -8
+        },
+        star_chart: {
+            title: '手绘星象图',
+            desc: '标注着"2026年10月31日"。图中显示当猎户座腰带三星与某个未知星座对齐时，"门将会开启"。图纸边缘有血迹和指甲抓痕。背面写着："如果我能活到那天..."',
+            meta: '发现地点：阁楼 | 绘制者：E. Winters',
+            img: 'images/attic.jpg',
+            caption: '物证照片：星象图',
+            insight: '日期在变动...时间在循环？',
+            sanEffect: -8
+        },
+        amulet_elder: {
+            title: '石质护身符',
+            desc: '一种被称为"Elder Sign"的符号，材质不明，触摸时感到温暖。当你仔细看时，符印的线条似乎在...蠕动？护身符背面刻着："抵御深渊者，需付出代价"。',
+            meta: '发现地点：教堂地下室 | 材质：非地球岩石',
+            img: 'images/church_basement.jpg',
+            caption: '物证照片：护身符',
+            insight: '也许存在对抗深渊的力量...',
+            sanEffect: 0,
+            sanRestore: 15
+        },
+        pocket_note: {
+            title: '泛黄的字条',
+            desc: '口袋里摸出的纸条，字迹陌生："深呼吸，记住你是谁。不要让潮水带走你的理智。"字迹看起来...像是我的？但我不记得写过这个。',
+            meta: '发现地点：大衣内袋',
+            img: 'images/mansion.jpg',
+            caption: '物证照片：匿名字条',
+            insight: '这是谁写的？为什么会在我的口袋里？',
+            sanEffect: 0,
+            sanRestore: 20
+        },
+        pocket_lint: {
+            title: '奇怪的鳞片',
+            desc: '口袋里只有 lint 和...一片珍珠白的鳞片？你确信出门时没有的。它散发着淡淡的海腥味。鳞片上有微小的纹路，像是...某种文字？',
+            meta: '发现地点：口袋 | 异常：生物组织',
+            img: 'images/cave.jpg',
+            caption: '物证照片：鳞片样本',
+            insight: '这是...从我的皮肤上掉下来的吗？',
+            sanEffect: -5
+        },
+        fishing_log: {
+            title: '渔船日志',
+            desc: '最后一篇写于1926年10月12日："今天捕到了不该捕的东西。它在网里唱歌，船员们开始互相撕咬。我必须把它扔回海里，但它已经记住了我们的脸。埃德温说他会处理这件事。"',
+            meta: '发现地点：码头渔船 | 船长：J. Olmstead',
+            img: 'images/dock.jpg',
+            caption: '物证照片：航海日志',
+            insight: '埃德温参与了这件事...',
+            sanEffect: -8
+        },
+        surgical_notes: {
+            title: '手术记录',
+            desc: '记录了一系列"改造手术"：切除多余器官，植入鳃组织，注射某种绿色液体。病人编号都是本地居民的名字。最后一页写着："实验体E.W.表现出极强的适应性，将成为完美的使者。"',
+            meta: '发现地点：诊所手术室 | 医师：A. Marsh',
+            img: 'images/clinic.jpg',
+            caption: '物证照片：手术记录',
+            insight: '叔叔...他们已经改造了他？',
+            sanEffect: -12
+        },
+        cave_painting: {
+            title: '洞穴壁画拓印',
+            desc: '壁画描绘了一个巨大的水下城市，以及从深海升起的绿色石城。人类形象跪拜在海岸，而海中的生物正在走上陆地。壁画角落有一行现代文字："我找到了入口——E.W."',
+            meta: '发现地点：海岸洞穴 | 年代：史前',
+            img: 'images/cave.jpg',
+            caption: '物证照片：洞穴壁画',
+            insight: '埃德温找到了通往拉莱耶的入口？',
+            sanEffect: -10
+        },
+        village_map: {
+            title: '村庄地下通道图',
+            desc: '手绘地图显示了村庄下方的隧道网络，连接着每一栋房屋，最终通向海边的一个巨大空洞。标注写着："大渊之下，拉莱耶之梦"。地图边缘有一行字："唯一的出口在灯塔"。',
+            meta: '发现地点：村长家 | 绘制者：未知',
+            img: 'images/village.jpg',
+            caption: '物证照片：地下通道图',
+            insight: '整个村庄都是一个祭坛...但灯塔有出口？',
+            sanEffect: -8
+        },
+        edwin_letter: {
+            title: '埃德温的遗书',
+            desc: '信纸被海水浸透，字迹模糊："如果你读到这个，说明我已经在海里了。不要找我，不要相信我说的任何话。尤其是当我在水里对你说话时。去灯塔，那里有唯一的出路。记住，不要相信你看到的我。"',
+            meta: '发现地点：码头稻草人 | 作者：E. Winters',
+            img: 'images/dock.jpg',
+            caption: '物证照片：遗书',
+            insight: '他在水里...对我说话？灯塔是出口？',
+            sanEffect: -10
+        },
+        lighthouse_log: {
+            title: '灯塔值班日志',
+            desc: '最后一篇记录："1926年10月12日，埃德温·温特斯来到灯塔，说他需要借用灯光发送信号。他给了我一大笔钱，让我在那晚离开。我照做了。后来我听说那晚整个村庄都听到了来自海里的歌声。"',
+            meta: '发现地点：灯塔 | 记录者：灯塔看守',
+            img: 'images/dock.jpg',
+            caption: '物证照片：值班日志',
+            insight: '埃德温用灯塔发送了某种信号...',
+            sanEffect: -8
+        },
+        escape_route: {
+            title: '逃生路线图',
+            desc: '一张手绘地图，显示了从灯塔到内陆的安全路线。地图上标注了多个补给点和避难所。角落写着："如果你看到这些，说明我已经失败了。带着这个，活下去。——E.W."',
+            meta: '发现地点：灯塔密室 | 作者：E. Winters',
+            img: 'images/dock.jpg',
+            caption: '物证照片：逃生路线',
+            insight: '埃德温为我们准备了退路...',
+            sanEffect: 0,
+            sanRestore: 25
+        },
+        edwin_location: {
+            title: '埃德温的位置',
+            desc: '综合所有线索，你确定了埃德温的下落：他在1926年10月12日夜晚，通过灯塔向深海发送了信号，随后走进了大海。但他并没有完全消失——他在海底的某个地方，介于人类和...某种东西之间。',
+            meta: '线索合成 | 推理结果',
+            img: 'images/dock.jpg',
+            caption: '物证照片：推理档案',
+            insight: '他既是受害者，也是加害者...',
+            sanEffect: -15
+        },
+        compass_direction: {
+            title: '指南针指向',
+            desc: '指南针的指针疯狂旋转后指向大海的方向。你感到一阵眩晕，仿佛有什么东西在召唤你。',
+            meta: '使用指南针获得',
+            img: 'images/dock.jpg',
+            caption: '异常现象记录',
+            insight: '大海深处有什么在呼唤...',
+            sanEffect: -5
+        }
+    },
+    
+    items: {
+        matches: { name: '火柴', icon: '▲', desc: '可用于点燃光源', type: 'tool' },
+        flashlight: { name: '手电', icon: '●', desc: '光线微弱', type: 'tool' },
+        whiskey: { name: '烈酒', icon: '▼', desc: '琥珀色液体', type: 'consumable', effect: 'san+20' },
+        medicine: { name: '药瓶', icon: '◆', desc: '无标签药片', type: 'consumable', effect: 'san+30' },
+        tobacco: { name: '烟丝', icon: '○', desc: '浓烈的气味', type: 'consumable', effect: 'san+10' },
+        elixir: { name: '混合剂', icon: '◇', desc: '未知的混合物', type: 'consumable', effect: 'san+50' },
+        cigarette: { name: '卷烟', icon: '|', desc: '自制的卷烟', type: 'consumable', effect: 'san+15' },
+        key_silver: { name: '银钥匙', icon: '⚷', desc: '覆盖铜锈的钥匙', type: 'key' },
+        amulet_elder: { name: '护身符', icon: '☤', desc: 'Elder Sign', type: 'amulet' },
+        tentacle: { name: '触手', icon: '〰', desc: '克苏鲁的触手，可食用', type: 'consumable', effect: 'san-5' },
+        flares: { name: '信号弹', icon: '✦', desc: '可用于发出信号', type: 'tool' },
+        compass: { name: '指南针', icon: '☸', desc: '指向北方的工具', type: 'tool' },
+        bandage: { name: '绷带', icon: '⊕', desc: '简易医疗绷带', type: 'consumable', effect: 'hp+15' },
+        firstaid: { name: '急救包', icon: '✚', desc: '完整的医疗用品', type: 'consumable', effect: 'hp+35' },
+        herbs: { name: '草药', icon: '❀', desc: '具有疗效的野生草药', type: 'consumable', effect: 'hp+10' },
+        cthun_emblem: { name: '克苏恩纹章', icon: '◉', desc: '千眼之神的印记，可抵抗同化', type: 'emblem' }
+    },
+
+    // 物品组合配方
+    recipes: {
+        'tobacco+paper': { result: 'cigarette', desc: '你用烟草和纸卷了一支烟。' },
+        'herbs+herbs': { result: 'medicine', desc: '你将草药混合制成了一瓶简易药剂。' }
+    },
+    
+    locations: {
+        mansion: {
+            name: '埃德温公馆',
+            desc: '维多利亚式建筑的门廊下，雨水敲打着屋顶。门缝下渗出奇异的水渍，在月光下泛着微光。空气中弥漫着海盐与腐朽的甜腻。你感到这座房子在...呼吸。公馆外有一条小路通向海边，但在这样的夜晚，你不敢贸然前往。也许日记中会有指引...',
+            weather: '暴雨',
+            image: 'images/mansion.jpg',
+            actions: [
+                {id: 'search_fireplace', text:'检查壁炉里的灰烬', action:'search_fireplace', oneTime: true},
+                {id: 'check_diary_hidden', text:'检查日记的夹层', action:'check_diary_hidden', hidden: true, condition: {clue:'diary_burned'}, oneTime: true},
+                {id: 'calm_down', text:'靠在墙边深呼吸', action:'calm_down', hidden: true, condition: {stat:'san', max:85}},
+                {id: 'move_basement', text:'进入地下室', action:'move_basement', need:'key_silver'},
+                {id: 'move_attic', text:'上楼查看阁楼', action:'move_attic'},
+                {id: 'move_study', text:'进入书房', action:'move_study'},
+                {id: 'move_village', text:'离开公馆前往村庄', action:'move_village'},
+                {id: 'move_dock', text:'前往码头', action:'move_dock', need:'clue', clueId:'diary_hidden'},
+                {id: 'escape_insmouth', text:'逃离因斯茅斯', action:'escape_insmouth', need:'compass', hidden: true, condition: {clue:'escape_route', item:'compass'}},
+                {id: 'investigate_breathing', text:'探查房子的"呼吸"', action:'investigate_breathing', oneTime: true},
+                {id: 'use_compass', text:'使用指南针辨别方向', action:'use_compass', need:'compass', oneTime: true}
+            ]
+        },
+        basement: {
+            name: '地下密室',
+            desc: '楼梯比看起来长得多。墙壁是湿润的，而且有温度。那些符号在发光，但你关掉手电后，发现它们在黑暗中更亮。这里曾经进行过某种...仪式。',
+            weather: '封闭',
+            image: 'images/basement.jpg',
+            actions: [
+                {id: 'clue_symbol', text:'拓印墙壁上的符号', action:'clue_symbol', oneTime: true},
+                {id: 'clue_symbol_safe', text:'快速通过，避免直视', action:'clue_symbol_safe', hidden: true, condition: {stat:'san', max:60}},
+                {id: 'check_altar', text:'检查中央的祭坛', action:'check_altar', oneTime: true},
+                {id: 'use_key', text:'使用钥匙打开铁门', action:'use_key', need:'key_silver', oneTime: true},
+                {id: 'move_mansion', text:'退回一楼', action:'move_mansion'}
+            ]
+        },
+        attic: {
+            name: '废弃阁楼',
+            desc: '屋顶有个破洞，能看到猎户座。望远镜指向海面，但目镜里看到的不是水，而是...星空？不，那是另一片海洋。你听到头顶传来湿滑的爬行声。',
+            weather: '寒冷',
+            image: 'images/attic.jpg',
+            actions: [
+                {id: 'clue_star', text:'查看地上的星象图', action:'clue_star', oneTime: true},
+                {id: 'logic_check', text:'质疑图纸上的日期', action:'logic_check', hidden: true, condition: {clue:'star_chart', stat:'san', max:60}},
+                {id: 'use_telescope', text:'通过望远镜观察', action:'use_telescope', oneTime: true},
+                {id: 'check_ceiling', text:'查看爬行声的来源', action:'check_ceiling', oneTime: true},
+                {id: 'climb_roof', text:'爬上屋顶破洞', action:'climb_roof', oneTime: true},
+                {id: 'move_mansion', text:'下楼', action:'move_mansion'}
+            ]
+        },
+        study: {
+            name: '腐败书房',
+            desc: '书架上摆满了关于航海和神秘学的书籍。书桌上的台灯亮着，但灯泡里流动的不是钨丝，而是某种...生物组织。你感到有什么东西在看着你。',
+            weather: '霉味',
+            image: 'images/study.jpg',
+            actions: [
+                {id: 'clue_tape', text:'打开书桌抽屉', action:'clue_tape', oneTime: true},
+                {id: 'clue_photo', text:'查看桌上的照片', action:'clue_photo', oneTime: true},
+                {id: 'clue_medical', text:'阅读散落的病历', action:'clue_medical', oneTime: true},
+                {id: 'use_whiskey', text:'喝一口随身携带的烈酒', action:'use_whiskey', hidden: true, condition: {item:'whiskey', stat:'san', max:75}},
+                {id: 'read_aloud', text:'大声朗读书中的咒语', action:'read_aloud', oneTime: true},
+                {id: 'move_mansion', text:'返回门厅', action:'move_mansion'}
+            ]
+        },
+        church: {
+            name: '废弃教堂',
+            desc: '十字架被倒置，上面挂着的不是耶稣，而是一尊...鱼人雕像？祭坛上的圣经被翻开到奇怪的一页，有人用血写着注释。你感到这里曾经是某种...庇护所。',
+            weather: '死寂',
+            image: 'images/church.jpg',
+            actions: [
+                {id: 'move_church_basement', text:'搜索地下室入口', action:'move_church_basement'},
+                {id: 'talk_cultist', text:'与长椅上的人影对话', action:'talk_cultist', oneTime: true},
+                {id: 'burn_church', text:'点燃圣经和教堂', action:'burn_church', need:'matches', oneTime: true},
+                {id: 'move_village', text:'返回村庄', action:'move_village'},
+                {id: 'move_ritual_site', text:'跟随符号指引进入森林', action:'move_ritual_site', hidden: true, condition: {stat:'san', max:70, clue:'symbol_rubbing'}}
+            ]
+        },
+        church_basement: {
+            name: '封印墓穴',
+            desc: '建筑风格古老，像是罗马时代的遗迹。中央有一块石碑，上面刻着奇怪的符号。石碑下有具尸体，穿着和你一样的衣服，但已经...风化了很久。',
+            weather: '阴冷',
+            image: 'images/church_basement.jpg',
+            actions: [
+                {id: 'check_body', text:'检查尸体的口袋', action:'check_body', oneTime: true},
+                {id: 'clue_amulet', text:'拿走石碑上的护身符', action:'clue_amulet', oneTime: true},
+                {id: 'equip_amulet', text:'佩戴护身符', action:'equip_amulet', need:'amulet_elder'},
+                {id: 'destroy_stone', text:'砸碎石碑', action:'destroy_stone', oneTime: true},
+                {id: 'move_church', text:'退回教堂', action:'move_church'}
+            ]
+        },
+        dock: {
+            name: '迷雾码头',
+            desc: '破旧的渔船在月光下摇晃，海水泛着诡异的绿光。远处有个人影站在码头尽头，面向大海。你走近时，发现那是个稻草人，但穿着你叔叔的外套。海风中传来若有若无的歌声。',
+            weather: '迷雾',
+            image: 'images/dock.jpg',
+            actions: [
+                {id: 'clue_fishing_log', text:'搜查渔船', action:'clue_fishing_log', oneTime: true},
+                {id: 'check_scarecrow', text:'检查稻草人', action:'check_scarecrow', oneTime: false},
+                {id: 'look_ocean', text:'望向海面', action:'look_ocean', oneTime: true},
+                {id: 'move_cave', text:'沿海岸走向洞穴', action:'move_cave', need:'clue', clueId:'fishing_log'},
+                {id: 'move_mansion', text:'返回公馆', action:'move_mansion'},
+                {id: 'move_lighthouse', text:'走向远处的灯塔', action:'move_lighthouse', hidden: true, condition: {stat:'san', max:85, clue:'photo_crowd'}},
+                {id: 'move_shipwreck', text:'探索浅滩上的沉船', action:'move_shipwreck', hidden: true, condition: {stat:'san', max:80, clue:'fishing_log'}}
+            ]
+        },
+        clinic: {
+            name: '废弃诊所',
+            desc: '手术台上覆盖着绿色的粘液，墙上挂满奇怪的医学图表——人体与海洋生物的混合解剖图。药柜破碎，但某些瓶子还在微微发光。这里进行过可怕的...实验。',
+            weather: '腐臭',
+            image: 'images/clinic.jpg',
+            actions: [
+                {id: 'clue_surgical_notes', text:'阅读手术记录', action:'clue_surgical_notes', oneTime: true},
+                {id: 'search_medicine', text:'搜寻药品', action:'search_medicine', oneTime: true},
+                {id: 'check_table', text:'检查手术台', action:'check_table', oneTime: true},
+                {id: 'move_village', text:'离开诊所', action:'move_village'}
+            ]
+        },
+        cave: {
+            name: '海岸洞穴',
+            desc: '洞穴深处传来潮汐的声音，但这里离海平面有数十米高。墙壁上画满了史前壁画，描绘着人类跪拜在海中升起的城市前。你感到这里比表面看起来更古老。',
+            weather: '潮湿',
+            image: 'images/cave.jpg',
+            actions: [
+                {id: 'clue_cave_painting', text:'拓印洞穴壁画', action:'clue_cave_painting', oneTime: true},
+                {id: 'deep_explore', text:'深入洞穴', action:'deep_explore', oneTime: true},
+                {id: 'listen_tide', text:'倾听潮汐声', action:'listen_tide', oneTime: true},
+                {id: 'move_dock', text:'返回码头', action:'move_dock'},
+                {id: 'move_marsh', text:'穿越洞穴深处的沼泽', action:'move_marsh', hidden: true, condition: {stat:'san', max:75, clue:'cave_painting'}}
+            ]
+        },
+        village: {
+            name: '因斯茅斯村',
+            desc: '街道上空无一人，但每扇窗户后都有眼睛在注视着你。房屋破败，门廊上挂着风干的海鱼。街道尽头是那座废弃的教堂，而地下传来某种节奏性的敲击声。',
+            weather: '阴郁',
+            image: 'images/village.jpg',
+            actions: [
+                {id: 'clue_village_map', text:'搜查村长家', action:'clue_village_map', oneTime: true},
+                {id: 'knock_doors', text:'敲响村民的门', action:'knock_doors', oneTime: true},
+                {id: 'search_herbs', text:'在废墟中搜寻草药', action:'search_herbs', oneTime: true},
+                {id: 'move_church', text:'前往废弃教堂', action:'move_church'},
+                {id: 'move_clinic', text:'前往诊所', action:'move_clinic'},
+                {id: 'move_mansion', text:'返回公馆', action:'move_mansion'},
+                {id: 'move_sewers', text:'进入地下通道', action:'move_sewers', hidden: true, condition: {stat:'san', max:80, clue:'village_map'}}
+            ]
+        },
+        // 危险场景
+        lighthouse: {
+            name: '废弃灯塔',
+            desc: '灯塔的螺旋楼梯似乎永无止境。每向上走一步，你都能听到头顶传来某种巨大的、湿润的摩擦声。灯光室的门虚掩着，从门缝中渗出绿色的光芒。你感到有什么东西在等你。',
+            weather: '诡异',
+            image: 'images/dock.jpg',
+            actions: [
+                {id: 'climb_stairs', text:'攀登螺旋楼梯', action:'climb_stairs', oneTime: true},
+                {id: 'enter_lightroom', text:'进入灯光室', action:'enter_lightroom', oneTime: true},
+                {id: 'inspect_lens', text:'检查灯塔透镜', action:'inspect_lens', oneTime: true},
+                {id: 'search_logbook', text:'搜寻值班日志', action:'search_logbook', oneTime: true},
+                {id: 'find_secret_room', text:'寻找密室', action:'find_secret_room', hidden: true, condition: {clue:'lighthouse_log', clue2:'edwin_letter'}},
+                {id: 'use_flares', text:'发射信号弹', action:'use_flares', need:'flares'},
+                {id: 'move_dock', text:'离开灯塔', action:'move_dock'}
+            ]
+        },
+        sewers: {
+            name: '地下下水道',
+            desc: '污水中漂浮着不明生物的残骸，墙壁上覆盖着发光的苔藓。你听到水流深处传来某种规律的脉动，像是心跳，又像是某种巨大的生物在呼吸。',
+            weather: '恶臭',
+            image: 'images/basement.jpg',
+            actions: [
+                {id: 'wade_water', text:'涉水前行', action:'wade_water', oneTime: true},
+                {id: 'follow_pulse', text:'跟随脉动声', action:'follow_pulse', oneTime: true},
+                {id: 'search_debris', text:'搜查残骸', action:'search_debris', oneTime: true},
+                {id: 'move_village', text:'返回地面', action:'move_village'}
+            ]
+        },
+        marsh: {
+            name: '盐沼湿地',
+            desc: '腐烂的植被散发出甜腻的腐臭，泥潭中不时冒出气泡。远处的雾气中隐约有人影在移动，但当你眨眼时，它们又消失了。地面在你脚下微微颤动。',
+            weather: '迷雾',
+            image: 'images/village.jpg',
+            actions: [
+                {id: 'cross_marsh', text:'穿越湿地', action:'cross_marsh', oneTime: true},
+                {id: 'investigate_bubbles', text:'调查气泡', action:'investigate_bubbles', oneTime: true},
+                {id: 'chase_shadows', text:'追逐人影', action:'chase_shadows', oneTime: true},
+                {id: 'move_dock', text:'返回码头', action:'move_dock'}
+            ]
+        },
+        shipwreck: {
+            name: '沉船残骸',
+            desc: '一艘古老的渔船半沉在浅滩中，船身上覆盖着厚厚的藤壶。船舱里传来金属碰撞的声音，但当你靠近时，声音又变成了某种生物的呜咽。',
+            weather: '阴冷',
+            image: 'images/dock.jpg',
+            actions: [
+                {id: 'board_ship', text:'登上沉船', action:'board_ship', oneTime: true},
+                {id: 'enter_cabin', text:'进入船舱', action:'enter_cabin', oneTime: true},
+                {id: 'scrape_barnacles', text:'刮取藤壶样本', action:'scrape_barnacles', oneTime: true},
+                {id: 'move_dock', text:'返回码头', action:'move_dock'}
+            ]
+        },
+        ritual_site: {
+            name: '秘密仪式点',
+            desc: '森林深处的空地上，石头被排列成非欧几里得几何图案。中央的火坑还在冒烟，空气中弥漫着烧焦的鱼腥味和某种更古老、更令人不安的气味。',
+            weather: '死寂',
+            image: 'images/church.jpg',
+            actions: [
+                {id: 'examine_stones', text:'检查石头排列', action:'examine_stones', oneTime: true},
+                {id: 'stir_ashes', text:'搅动火坑灰烬', action:'stir_ashes', oneTime: true},
+                {id: 'wait_midnight', text:'等待午夜', action:'wait_midnight', oneTime: true},
+                {id: 'move_church', text:'返回教堂', action:'move_church'}
+            ]
+        },
+        lighthouse_secret: {
+            name: '灯塔密室',
+            desc: '隐藏在灯塔墙壁后的狭小空间。墙上贴满了埃德温的手写笔记和地图，中央有一张简陋的床铺和一些补给品。这里是他最后的避难所。',
+            weather: '隐秘',
+            image: 'images/dock.jpg',
+            actions: [
+                {id: 'clue_escape_route', text:'查看逃生路线图', action:'clue_escape_route', oneTime: true},
+                {id: 'take_supplies', text:'拿走补给品', action:'take_supplies', oneTime: true},
+                {id: 'read_notes', text:'阅读埃德温的笔记', action:'read_notes', oneTime: true},
+                {id: 'move_lighthouse', text:'返回灯塔', action:'move_lighthouse'}
+            ]
+        }
+    }
+};
+
+const Game = {
+    state: {
+        sanity: 100,
+        hp: 100,
+        time: 0,
+        location: 'mansion',
+        inventory: ['matches', 'flashlight', 'whiskey'],
+        clues: [],
+        tentacleCount: 0,
+        cthunEmblemCount: 0,
+        flags: { 
+            amuletEquipped: false, 
+            edwinEchoTriggered: false,
+            edwinFound: false,
+            escapeRouteFound: false,
+            truthRevealed: false
+        },
+        usedActions: new Set(),
+        quests: {
+            'find_edwin': { 
+                title: '寻找埃德温的踪迹', 
+                completed: false, 
+                failed: false,
+                progress: 0,
+                maxProgress: 4,
+                reward: { type: 'clue', id: 'edwin_location', desc: '确定埃德温的位置' },
+                punishment: { type: 'echo', desc: '触发埃德温的回响' }
+            },
+            'investigate_village': { 
+                title: '调查村庄的秘密', 
+                completed: false, 
+                failed: false,
+                reward: { type: 'item', id: 'medicine', desc: '获得神秘药瓶' },
+                punishment: { type: 'san', amount: -15, desc: '理智下降' }
+            },
+            'stop_ritual': { 
+                title: '阻止仪式进行', 
+                completed: false, 
+                failed: false,
+                reward: { type: 'san', amount: 25, desc: '恢复理智' },
+                punishment: { type: 'hp', amount: -30, desc: '受到伤害' }
+            },
+            'escape': { 
+                title: '逃离因斯茅斯', 
+                completed: false, 
+                failed: false,
+                progress: 0,
+                maxProgress: 3,
+                reward: { type: 'ending', id: 'escape', desc: '达成逃脱结局' },
+                punishment: { type: 'ending', id: 'madness', desc: '陷入疯狂' }
+            }
+        }
+    },
+    
+    // 物品选择（用于组合）
+    selectedItems: [],
+    
+    // 随机事件列表
+    randomEvents: [
+        {
+            id: 'whisper',
+            title: '低语',
+            desc: '你听到身后有人低声呼唤你的名字...',
+            sanityThreshold: { min: 0, max: 60 },
+            effect: function() { Game.changeSanity(-5); }
+        },
+        {
+            id: 'shadow',
+            title: '影子',
+            desc: '眼角余光瞥见一个黑影闪过，但转头时什么都没有。',
+            sanityThreshold: { min: 0, max: 50 },
+            effect: function() { Game.changeSanity(-3); }
+        },
+        {
+            id: 'cold',
+            title: '寒意',
+            desc: '突然一阵刺骨的寒意袭来，你的呼吸凝结成白雾。',
+            sanityThreshold: { min: 0, max: 70 },
+            effect: function() { Game.changeSanity(-2); }
+        },
+        {
+            id: 'footsteps',
+            title: '脚步声',
+            desc: '远处传来缓慢的脚步声，越来越近...然后停止了。',
+            sanityThreshold: { min: 0, max: 55 },
+            effect: function() { Game.changeSanity(-4); }
+        },
+        {
+            id: 'heartbeat',
+            title: '心跳',
+            desc: '你的心跳突然加速，仿佛要从胸腔中跳出来。',
+            sanityThreshold: { min: 0, max: 65 },
+            effect: function() { 
+                Game.changeSanity(-3);
+                Game.triggerHeartbeat();
+            }
+        },
+        {
+            id: 'memory',
+            title: '记忆碎片',
+            desc: '一段陌生的记忆突然涌入脑海...那是埃德温的记忆？',
+            sanityThreshold: { min: 20, max: 80 },
+            effect: function() { 
+                Game.changeSanity(-2);
+                Game.showInsight('你看到了埃德温的片段记忆...');
+            }
+        },
+        {
+            id: 'calm',
+            title: '片刻宁静',
+            desc: '周围突然安静下来，你感到一丝难得的平静。',
+            sanityThreshold: { min: 30, max: 100 },
+            effect: function() { Game.changeSanity(5); }
+        }
+    ],
+    
+    init() {
+        // 清除可能损坏的旧存档（首次加载时）
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('reset')) {
+            localStorage.removeItem('abyssArchive_save');
+            console.log('[DEBUG] 存档已重置');
+        }
+        
+        this.renderLocation();
+        this.renderInventory();
+        this.updateHUD();
+        this.renderClues();
+        this.renderQuests();
+        this.updateTentacleCounter();
+        this.updateCthunEmblemCounter();
+        this.loadGame();
+        this.startRandomEvents();
+        
+        console.log('[DEBUG] 游戏初始化完成');
+        console.log('[DEBUG] 当前位置:', this.state.location);
+        console.log('[DEBUG] 已使用动作:', Array.from(this.state.usedActions));
+        console.log('[DEBUG] 已收集线索:', this.state.clues);
+    },
+
+    startRandomEvents() {
+        // 每35秒检查一次随机事件
+        setInterval(() => {
+            if (Math.random() > 0.6) {
+                this.triggerRandomEvent();
+            }
+        }, 35000);
+    },
+
+    triggerRandomEvent() {
+        const eligibleEvents = this.randomEvents.filter(e => {
+            return this.state.sanity >= e.sanityThreshold.min && 
+                   this.state.sanity <= e.sanityThreshold.max;
+        });
+
+        if (eligibleEvents.length > 0) {
+            const event = eligibleEvents[Math.floor(Math.random() * eligibleEvents.length)];
+            this.showRandomEvent(event);
+            if (event.effect) event.effect();
+        }
+    },
+
+    showRandomEvent(event) {
+        const toast = document.getElementById('random-event-toast');
+        toast.querySelector('.random-event-title').textContent = event.title;
+        document.getElementById('random-event-text').textContent = event.desc;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 5000);
+    },
+
+    triggerHeartbeat() {
+        document.body.classList.add('heartbeat-effect');
+        setTimeout(() => {
+            document.body.classList.remove('heartbeat-effect');
+        }, 3000);
+    },
+    
+    getDynamicDescription(loc) {
+        let desc = loc.desc;
+
+        if (this.state.sanity < 70 && this.state.sanity >= 50) {
+            const uneasyDescs = [
+                '空气中弥漫着一种说不出的压抑感。',
+                '你感到有些不安，仿佛被什么东西注视着。',
+                '周围安静得有些诡异。'
+            ];
+            desc += ' ' + uneasyDescs[Math.floor(Math.random() * uneasyDescs.length)];
+        }
+
+        if (this.state.time > 50) {
+            desc += ' 时间一分一秒地流逝，你感到越来越紧迫。';
+        }
+
+        if (this.state.clues.length >= 5) {
+            desc += ' 你收集的线索开始在你脑海中拼凑成一个可怕的图景。';
+        }
+
+        return desc;
+    },
+
+    checkEndingConditions() {
+        // 检查是否可以完成寻找埃德温任务
+        const edwinClues = ['diary_burned', 'key_silver', 'fishing_log', 'surgical_notes', 'cave_painting', 'lighthouse_log'];
+        const foundEdwinClues = edwinClues.filter(c => this.state.clues.includes(c)).length;
+        
+        if (foundEdwinClues >= 4 && !this.state.quests.find_edwin.completed && !this.state.quests.find_edwin.failed) {
+            if (this.state.sanity < 20) {
+                this.triggerEdwinEcho();
+            } else {
+                this.completeQuest('find_edwin');
+                this.addClue('edwin_location');
+            }
+        }
+        
+        // 检查是否可以逃离
+        if (this.state.clues.includes('escape_route') && this.state.clues.includes('edwin_location')) {
+            if (!this.state.quests.escape.completed) {
+                this.state.quests.escape.progress = 2;
+            }
+        }
+    },
+    
+    rollDice(callback) {
+        const dicePanel = document.getElementById('dice-roll');
+        const diceResult = document.getElementById('dice-result');
+        const diceText = document.getElementById('dice-text');
+        
+        dicePanel.classList.add('show');
+        diceResult.textContent = '🎲';
+        diceText.textContent = '命运正在抉择...';
+        
+        let rolls = 0;
+        const rollInterval = setInterval(() => {
+            diceResult.textContent = Math.floor(Math.random() * 6) + 1;
+            rolls++;
+            if (rolls >= 10) {
+                clearInterval(rollInterval);
+                const finalRoll = Math.floor(Math.random() * 6) + 1;
+                diceResult.textContent = finalRoll;
+                
+                if (finalRoll <= 3) {
+                    diceText.textContent = '命运眷顾了你...';
+                } else {
+                    diceText.textContent = '厄运降临...';
+                }
+                
+                setTimeout(() => {
+                    dicePanel.classList.remove('show');
+                    callback(finalRoll);
+                }, 1500);
+            }
+        }, 100);
+    },
+    
+    handleDangerAction(actionType, hpLoss, narrativeText) {
+        this.showNarrative(narrativeText);
+        
+        this.rollDice((roll) => {
+            if (roll <= 3) {
+                this.state.inventory.push('tentacle');
+                this.state.tentacleCount++;
+                this.renderInventory();
+                this.updateTentacleCounter();
+                this.showNarrative(`骰子点数：${roll} - 命运眷顾了你！你没有受伤，但在混乱中抓到了一条扭动的触手...`);
+                this.showInsight('你获得了一条克苏鲁的触手，它可以食用，但代价是理智...');
+            } else {
+                this.changeHP(-hpLoss);
+                this.showNarrative(`骰子点数：${roll} - 厄运降临！你受到了 ${hpLoss} 点伤害！`);
+            }
+        });
+    },
+    
+    renderLocation() {
+        const loc = gameData.locations[this.state.location];
+        if (!loc) return;
+        
+        document.getElementById('loc-name').textContent = loc.name;
+        document.getElementById('weather').textContent = loc.weather;
+        document.getElementById('scene-img').src = loc.image || '';
+        
+        let desc = loc.desc;
+        
+        // 埃德温回响效果
+        if (this.state.sanity < 40 && this.state.flags.edwinEchoTriggered && Math.random() > 0.7) {
+            desc += '\n\n<div style="color:#5a4a4a;font-style:italic;margin-top:10px;">"来找我...我在海里等你..."——埃德温的声音在你脑海中回响。</div>';
+        }
+        
+        if (this.state.sanity < 50) {
+            desc += '\n\n你注意到墙壁在微微蠕动，角落里有什么东西在看你。不要回头。';
+        }
+        if (this.state.sanity < 30) {
+            desc = desc.replace(/[aeiou]/g, (m) => Math.random() > 0.8 ? '◆' : m);
+        }
+        document.getElementById('narrative').innerHTML = desc;
+        
+        const actionsDiv = document.getElementById('actions');
+        actionsDiv.innerHTML = '';
+        
+        if (loc.actions) {
+            loc.actions.forEach((act) => {
+                if (act.hidden) {
+                    let show = true;
+                    if (act.condition) {
+                        if (act.condition.stat && this.state[act.condition.stat] > act.condition.max) show = false;
+                        if (act.condition.item && !this.state.inventory.includes(act.condition.item)) show = false;
+                        if (act.condition.clue && !this.state.clues.includes(act.condition.clue)) show = false;
+                        if (act.condition.clue2 && !this.state.clues.includes(act.condition.clue2)) show = false;
+                    }
+                    if (!show) return;
+                }
+                
+                if (act.need === 'item' && act.item && !this.state.inventory.includes(act.item)) return;
+                if (act.need === 'clue' && act.clueId && !this.state.clues.includes(act.clueId)) return;
+                if (act.need && !['item', 'clue'].includes(act.need) && !this.state.inventory.includes(act.need)) return;
+                
+                const btn = document.createElement('button');
+                btn.className = 'action-btn';
+                
+                const actionKey = this.state.location + '_' + act.id;
+                if (this.state.usedActions.has(actionKey)) {
+                    btn.classList.add('used');
+                    btn.disabled = true;
+                }
+                
+                btn.textContent = act.text;
+                const actionCopy = {...act}; // 创建副本避免引用问题
+                btn.onclick = () => this.handleAction(actionCopy);
+                actionsDiv.appendChild(btn);
+            });
+        }
+        
+        const pocketKey = 'pocket_' + this.state.location;
+        if (!this.state.usedActions.has(pocketKey)) {
+            const btn = document.createElement('button');
+            btn.className = 'action-btn';
+            btn.textContent = '检查口袋';
+            btn.onclick = () => this.checkPockets();
+            actionsDiv.appendChild(btn);
+        }
+        
+        if (this.state.sanity < 40 && Math.random() > 0.6) {
+            const btn = document.createElement('button');
+            btn.className = 'action-btn';
+            btn.textContent = '听从那个声音';
+            btn.onclick = () => {
+                this.showNarrative('你听到了叔叔的呼唤："来吧，海水很温暖..."');
+                this.changeSanity(-15);
+            };
+            actionsDiv.appendChild(btn);
+        }
+    },
+    
+    handleAction(act) {
+        console.log('[DEBUG] handleAction 被调用:', act.action, '当前位置:', this.state.location);
+        const actionKey = this.state.location + '_' + act.id;
+        
+        if (act.oneTime) {
+            this.state.usedActions.add(actionKey);
+            console.log('[DEBUG] 已标记为一次性动作:', actionKey);
+        }
+        
+        // 危险动作判定 - 使用深渊触须小游戏
+        const dangerActions = ['climb_stairs', 'enter_lightroom', 'wade_water', 'follow_pulse', 
+                              'cross_marsh', 'investigate_bubbles', 'chase_shadows', 
+                              'board_ship', 'enter_cabin', 'examine_stones', 'stir_ashes', 'wait_midnight',
+                              'investigate_breathing', 'climb_roof', 'read_aloud', 'knock_doors'];
+        
+        if (dangerActions.includes(act.action)) {
+            let hpLoss = 15;
+            let narrative = '';
+            
+            switch(act.action) {
+                case 'climb_stairs':
+                    narrative = '你开始攀登螺旋楼梯，每一步都让你感到头晕目眩。头顶的声音越来越响...';
+                    hpLoss = 20;
+                    break;
+                case 'enter_lightroom':
+                    narrative = '你推开灯光室的门，一股腐臭的气息扑面而来。在绿色的光芒中，你看到了...';
+                    hpLoss = 25;
+                    break;
+                case 'wade_water':
+                    narrative = '你踏入污水，冰冷的水流中有什么东西缠上了你的腿...';
+                    hpLoss = 15;
+                    break;
+                case 'follow_pulse':
+                    narrative = '你跟随脉动声深入下水道，声音越来越响，直到你看到了声源...';
+                    hpLoss = 30;
+                    break;
+                case 'cross_marsh':
+                    narrative = '你小心翼翼地穿越湿地，突然脚下的地面塌陷，你陷入了一片漆黑的泥潭...';
+                    hpLoss = 20;
+                    break;
+                case 'investigate_bubbles':
+                    narrative = '你靠近气泡冒出的地方，突然一只苍白的手从泥潭中伸出，抓住了你的脚踝...';
+                    hpLoss = 25;
+                    break;
+                case 'chase_shadows':
+                    narrative = '你追逐着雾中的人影，但它们总是比你快一步，直到你发现自已被引到了沼泽深处...';
+                    hpLoss = 15;
+                    break;
+                case 'board_ship':
+                    narrative = '你登上沉船，甲板在你脚下发出不祥的吱呀声。突然，船身剧烈摇晃...';
+                    hpLoss = 20;
+                    break;
+                case 'enter_cabin':
+                    narrative = '你进入船舱，黑暗中无数双发光的眼睛注视着你...';
+                    hpLoss = 25;
+                    break;
+                case 'examine_stones':
+                    narrative = '你走近石头排列，突然感到一阵剧痛——石头上的符号开始发光，灼烧着你的皮肤...';
+                    hpLoss = 20;
+                    break;
+                case 'stir_ashes':
+                    narrative = '你搅动灰烬，一股绿色的火焰突然窜起，灼伤了你的手臂...';
+                    hpLoss = 25;
+                    break;
+                case 'wait_midnight':
+                    narrative = '你等待午夜降临，当钟声敲响时，天空裂开了一道缝隙，某种东西正从里面窥视...';
+                    hpLoss = 35;
+                    break;
+                case 'investigate_breathing':
+                    narrative = '你决定探查房子的"呼吸"。墙壁似乎在微微颤动，有什么东西在墙后面移动...';
+                    hpLoss = 12;
+                    break;
+                case 'climb_roof':
+                    narrative = '你爬上屋顶的破洞。夜风吹拂，但你感到有什么东西在云层之上注视着你...';
+                    hpLoss = 15;
+                    break;
+                case 'read_aloud':
+                    narrative = '你大声朗读书中的咒语。空气突然变得沉重，房间的温度骤降...';
+                    hpLoss = 10;
+                    break;
+                case 'knock_doors':
+                    narrative = '你敲响村民的门。门内传来脚步声，但当你等待时，脚步声突然停止了...';
+                    hpLoss = 12;
+                    break;
+            }
+            
+            // 使用新的小游戏系统
+            this.handleDangerActionWithGame(act.action, hpLoss, narrative);
+            return;
+        }
+        
+        // 理智损失动作判定 - 使用尤格萨隆之眼小游戏
+        const sanityActions = ['use_compass', 'check_altar', 'use_key', 'use_telescope', 
+                              'talk_cultist', 'burn_church', 'look_ocean', 'check_table',
+                              'deep_explore', 'listen_tide', 'inspect_lens', 'read_notes', 
+                              'scrape_barnacles'];
+        
+        if (sanityActions.includes(act.action)) {
+            let sanityLoss = 10;
+            let narrative = '';
+            
+            switch(act.action) {
+                case 'use_compass':
+                    narrative = '指南针的指针疯狂旋转，最后指向...大海的方向。你感到一阵眩晕，仿佛有什么东西在召唤你。';
+                    sanityLoss = 5;
+                    break;
+                case 'check_altar':
+                    narrative = '祭坛上有一本打开的书，页面在自行翻动。你看到了自己的名字，用血写成。';
+                    sanityLoss = 12;
+                    break;
+                case 'use_key':
+                    narrative = '钥匙插入锁孔的瞬间，门自己开了。门后传来海浪的声音...';
+                    sanityLoss = 15;
+                    break;
+                case 'use_telescope':
+                    narrative = '你看向目镜，看到了海底的绿色石城。一个巨大的身影睁开了眼睛——直接看向了你。';
+                    sanityLoss = 12;
+                    break;
+                case 'talk_cultist':
+                    narrative = '那个身影转过头。它没有眼睛，只有鳃。它说："你来了，我们一直在等你。仪式即将开始。"';
+                    sanityLoss = 15;
+                    break;
+                case 'burn_church':
+                    narrative = '火焰吞噬了一切，但那些在火中的人形在歌唱。你逃了出来。';
+                    sanityLoss = 10;
+                    break;
+                case 'look_ocean':
+                    narrative = '海面平静得诡异。突然，你看到水下有一个巨大的黑影正在上升...然后消失了。';
+                    sanityLoss = 10;
+                    break;
+                case 'check_table':
+                    narrative = '手术台上的绿色粘液还在蠕动。台面上有人体轮廓的压痕...和你的身材一模一样。';
+                    sanityLoss = 10;
+                    break;
+                case 'deep_explore':
+                    narrative = '你深入洞穴，发现了一条通往海边的隧道。隧道尽头是一个巨大的地下空洞...';
+                    sanityLoss = 15;
+                    break;
+                case 'listen_tide':
+                    narrative = '你仔细倾听，发现那不是潮汐声，而是某种巨大的生物在呼吸。它在说...你的名字。';
+                    sanityLoss = 10;
+                    break;
+                case 'inspect_lens':
+                    narrative = '灯塔透镜上刻满了奇怪的符号...';
+                    sanityLoss = 8;
+                    break;
+                case 'read_notes':
+                    narrative = '埃德温的笔记记录了他的调查："他们想要打开通往拉莱耶的门。我必须阻止他们，即使代价是我自己..."';
+                    sanityLoss = 15;
+                    break;
+                case 'scrape_barnacles':
+                    narrative = '你刮取了一些藤壶样本，它们在你手中微微蠕动...';
+                    sanityLoss = 5;
+                    break;
+            }
+            
+            // 使用尤格萨隆小游戏系统
+            this.handleSanityActionWithGame(act.action, sanityLoss, narrative);
+            return;
+        }
+        
+        switch(act.action) {
+            // 移动动作
+            case 'move_mansion':
+                this.state.location = 'mansion';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_basement':
+                if (!this.state.inventory.includes('key_silver')) {
+                    this.showNarrative('地下室的门紧锁着，需要一把钥匙。');
+                    return;
+                }
+                this.state.location = 'basement';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_attic':
+                this.state.location = 'attic';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_study':
+                this.state.location = 'study';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_church':
+                this.state.location = 'church';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_church_basement':
+                this.state.location = 'church_basement';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_dock':
+                this.state.location = 'dock';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_clinic':
+                this.state.location = 'clinic';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_cave':
+                this.state.location = 'cave';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_village':
+                this.state.location = 'village';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_lighthouse':
+                this.state.location = 'lighthouse';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_sewers':
+                this.state.location = 'sewers';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_marsh':
+                this.state.location = 'marsh';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_shipwreck':
+                this.state.location = 'shipwreck';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_ritual_site':
+                this.state.location = 'ritual_site';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+            case 'move_lighthouse_secret':
+                this.state.location = 'lighthouse_secret';
+                this.advanceTime(4);
+                this.renderLocation();
+                break;
+                
+            // 公馆动作
+            case 'search_fireplace':
+                console.log('[DEBUG] 执行 search_fireplace');
+                this.addClue('diary_burned');
+                this.showNarrative('在灰烬中，你发现了一本烧焦的日记，纸页边缘呈现出不自然的绿色...');
+                if (!this.state.inventory.includes('key_silver')) {
+                    this.state.inventory.push('key_silver');
+                    this.showNarrative('日记的夹层中，你发现了一把锈蚀的金属钥匙，上面刻着"E.W."。');
+                    this.renderInventory();
+                }
+                this.showNarrative('你注意到日记的皮革封面似乎有些鼓起...也许夹层里还有别的东西。');
+                this.checkEndingConditions();
+                console.log('[DEBUG] search_fireplace 执行完成');
+                break;
+
+            case 'check_diary_hidden':
+                this.addClue('diary_hidden');
+                this.showNarrative('你仔细检查日记的皮革封面，在夹层中发现了一张折叠的纸条...');
+                this.showNarrative('纸条上是埃德温的字迹："去码头，找到稻草人。他在那里等你。"背面画着一条通往码头的路线。');
+                this.showNarrative('【码头路径已解锁】你现在可以前往码头了。');
+                this.checkEndingConditions();
+                this.renderLocation();
+                break;
+                
+            case 'calm_down':
+                this.showInsight('你闭上眼睛，深呼吸，心跳渐渐平稳。', true);
+                this.changeSanity(10);
+                break;
+                
+            case 'use_compass':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            // 地下室动作
+            case 'clue_symbol':
+                this.addClue('symbol_rubbing');
+                this.showNarrative('你强忍着眩晕感，将那些违背几何学的符号拓印下来...');
+                this.checkEndingConditions();
+                break;
+                
+            case 'clue_symbol_safe':
+                this.addClue('symbol_rubbing');
+                this.showNarrative('你迅速完成拓印，尽量避免直视那些图案。');
+                this.showInsight('避免了深入凝视，你感到稍微轻松了一些。', true);
+                this.changeSanity(10);
+                this.checkEndingConditions();
+                break;
+                
+            case 'check_altar':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            case 'use_key':
+                // 已由尤格萨隆小游戏系统处理
+                if (this.state.flags.amuletEquipped) {
+                    this.showNarrative('护身符发出温暖的光芒，你感到一股力量保护着你。');
+                } else {
+                    this.showNarrative('你感到有什么东西在门后等着你...但你还可以选择离开。');
+                }
+                break;
+                
+            // 阁楼动作
+            case 'clue_star':
+                this.addClue('star_chart');
+                this.showNarrative('你捡起地上的星象图，注意到上面的日期标注的是...未来？');
+                break;
+                
+            case 'logic_check':
+                this.showInsight('你突然意识到：如果叔叔1926年就失踪了，他怎么可能知道2026年的星象？识破了骗局让你恢复了冷静。', true);
+                this.changeSanity(20);
+                break;
+                
+            case 'use_telescope':
+                // 已由尤格萨隆小游戏系统处理
+                if (this.state.sanity <= 20) {
+                    this.showNarrative('你感到意识正在被拉向那片深海...但你还可以选择离开。');
+                }
+                break;
+                
+            case 'check_ceiling':
+                this.showNarrative('你抬头，看到天花板上贴着一张脸——没有身体，只有一张脸。它对你微笑。');
+                this.changeHP(-10);
+                break;
+                
+            // 书房动作
+            case 'clue_tape':
+                this.addClue('audio_tape');
+                this.showNarrative('抽屉里有一盘老旧的磁带，标签上写着"潮汐"，还有一行小字"给未来的我"。');
+                break;
+                
+            case 'clue_photo':
+                this.addClue('photo_crowd');
+                this.showNarrative('照片里的人群姿态怪异。背面写着"1926.10.11，大渊召唤前夕"。');
+                break;
+                
+            case 'clue_medical':
+                this.addClue('medical_report');
+                this.showNarrative('病历描述了一种退行性疾病。编号是E.W.-1926...');
+                this.checkEndingConditions();
+                break;
+                
+            case 'use_whiskey':
+                this.useItem('whiskey');
+                break;
+                
+            // 教堂动作
+            case 'talk_cultist':
+                // 已由尤格萨隆小游戏系统处理
+                this.state.quests.stop_ritual.active = true;
+                break;
+                
+            case 'burn_church':
+                // 已由尤格萨隆小游戏系统处理
+                this.completeQuest('stop_ritual');
+                this.state.location = 'village';
+                this.renderLocation();
+                break;
+                
+            // 教堂地下室动作
+            case 'check_body':
+                this.showNarrative('你翻查尸体的口袋，发现了一张纸条："不要让它发生。杀死埃德温，在他完成仪式之前。"尸体的脸...和你一样。');
+                this.state.flags.truthRevealed = true;
+                break;
+                
+            case 'clue_amulet':
+                this.addClue('amulet_elder');
+                this.state.inventory.push('amulet_elder');
+                this.renderInventory();
+                this.showNarrative('你取下了石碑上的护身符。背面刻着："抵御深渊者，需付出代价"。');
+                break;
+                
+            case 'equip_amulet':
+                this.state.flags.amuletEquipped = true;
+                this.changeSanity(15);
+                this.showInsight('你将护身符贴在胸口，周围的低语声突然变远了。', true);
+                break;
+                
+            case 'destroy_stone':
+                this.showNarrative('你砸碎了石碑，地面开始剧烈震动...');
+                this.changeHP(-15);
+                this.changeSanity(-10);
+                this.showNarrative('你从崩塌中逃了出来，但受了重伤。');
+                this.state.location = 'church';
+                this.renderLocation();
+                break;
+                
+            // 码头动作
+            case 'clue_fishing_log':
+                this.addClue('fishing_log');
+                this.showNarrative('在渔船的船长室里，你发现了一本航海日志。最后一篇提到了埃德温...');
+                this.checkEndingConditions();
+                break;
+                
+            case 'check_scarecrow':
+                this.addClue('edwin_letter');
+                this.state.flags.edwinFound = true;
+                this.showNarrative('你走近稻草人，发现那件外套确实是叔叔的。口袋里有一封浸透海水的信...');
+                this.showNarrative('信中写道："去灯塔，那里有唯一的出路。"');
+                this.state.quests.escape.progress = 1;
+                this.checkEndingConditions();
+                break;
+                
+            case 'look_ocean':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            // 诊所动作
+            case 'clue_surgical_notes':
+                this.addClue('surgical_notes');
+                this.showNarrative('手术记录描述了一系列可怕的"改造"。最后一页写着："实验体E.W.将成为完美的使者。"');
+                this.checkEndingConditions();
+                break;
+                
+            case 'search_medicine':
+                this.showNarrative('你在药柜里找到了一些无标签的药瓶和医疗用品。');
+                this.state.inventory.push('medicine');
+                this.state.inventory.push('bandage');
+                this.state.inventory.push('herbs');
+                this.renderInventory();
+                break;
+                
+            case 'check_table':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            // 洞穴动作
+            case 'clue_cave_painting':
+                this.addClue('cave_painting');
+                this.showNarrative('壁画描绘了一个从深海升起的城市。角落有一行现代文字："我找到了入口——E.W."');
+                this.checkEndingConditions();
+                break;
+                
+            case 'deep_explore':
+                // 已由尤格萨隆小游戏系统处理
+                if (this.state.flags.amuletEquipped) {
+                    this.showNarrative('护身符的光芒让你保持清醒。你逃回了洞口。');
+                } else {
+                    this.showNarrative('你感到有什么东西在召唤你...但你还可以选择离开。');
+                }
+                break;
+                
+            case 'listen_tide':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            // 村庄动作
+            case 'clue_village_map':
+                this.addClue('village_map');
+                this.showNarrative('你在村长家的地板下发现了一张地图。边缘写着："唯一的出口在灯塔"。');
+                this.completeQuest('investigate_village');
+                this.checkEndingConditions();
+                break;
+                
+            // 灯塔场景
+            case 'inspect_lens':
+                this.addClue('star_chart');
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            case 'search_logbook':
+                this.addClue('lighthouse_log');
+                this.showNarrative('你找到了灯塔值班日志。最后一篇记录了埃德温在1926年10月12日来到灯塔...');
+                this.checkEndingConditions();
+                break;
+                
+            case 'find_secret_room':
+                this.showNarrative('你发现了隐藏在墙壁后的密室！');
+                this.state.location = 'lighthouse_secret';
+                this.renderLocation();
+                break;
+                
+            case 'use_flares':
+                const flaresIdx = this.state.inventory.indexOf('flares');
+                if (flaresIdx > -1) {
+                    this.state.inventory.splice(flaresIdx, 1);
+                    this.renderInventory();
+                }
+                this.showNarrative('你发射了信号弹。红色的光芒划破夜空...【信号弹已使用，已从物品栏移除】');
+                if (this.state.clues.includes('escape_route')) {
+                    this.showNarrative('远处传来了回应的信号！救援正在路上！');
+                    this.state.quests.escape.progress = 3;
+                } else {
+                    this.showNarrative('但没有任何回应。也许你需要先找到正确的逃生路线...');
+                }
+                break;
+
+            case 'escape_insmouth':
+                if (confirm('你真的要逃离因斯茅斯吗？这将结束游戏。')) {
+                    if (this.state.sanity >= 60) {
+                        this.ending('escape_sane');
+                    } else if (this.state.sanity >= 30) {
+                        this.ending('escape');
+                    } else {
+                        this.ending('escape_mad');
+                    }
+                }
+                break;
+                
+            // 灯塔密室
+            case 'clue_escape_route':
+                this.addClue('escape_route');
+                this.state.flags.escapeRouteFound = true;
+                this.state.inventory.push('flares');
+                this.state.inventory.push('compass');
+                this.renderInventory();
+                this.showNarrative('你找到了逃生路线图！还有信号弹和指南针。角落写着："如果你看到这些，说明我已经失败了。活下去。——E.W."');
+                this.showInsight('埃德温为我们准备了退路...', true);
+                this.changeSanity(25);
+                this.state.quests.escape.progress = 2;
+                break;
+                
+            case 'take_supplies':
+                this.state.inventory.push('medicine');
+                this.state.inventory.push('elixir');
+                this.state.inventory.push('firstaid');
+                this.state.inventory.push('bandage');
+                this.renderInventory();
+                this.showNarrative('你拿走了补给品：药瓶、某种混合剂、急救包和绷带。');
+                break;
+                
+            case 'read_notes':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            // 下水道场景
+            case 'search_debris':
+                this.state.inventory.push('medicine');
+                this.state.inventory.push('herbs');
+                this.renderInventory();
+                this.showNarrative('你在残骸中找到了一个还算完整的药瓶和一些野生草药。');
+                break;
+                
+            // 沉船场景
+            case 'scrape_barnacles':
+                // 已由尤格萨隆小游戏系统处理
+                break;
+                
+            case 'search_herbs':
+                this.showNarrative('你在村庄边缘的废墟中搜寻，发现了一些具有药用价值的野生草药。');
+                this.state.inventory.push('herbs');
+                this.state.inventory.push('herbs');
+                this.renderInventory();
+                break;
+        }
+        
+        this.updateHUD();
+        this.renderLocation();
+        this.checkEndingConditions();
+    },
+    
+    triggerEdwinEcho() {
+        this.state.flags.edwinEchoTriggered = true;
+        this.showNarrative('突然，你听到了叔叔的声音，直接在你脑海中响起：');
+        this.showNarrative('"你找到我了...很好...现在，来海里找我吧...海水很温暖..."');
+        this.changeSanity(-15);
+        
+        const quest = this.state.quests['find_edwin'];
+        quest.failed = true;
+        this.renderQuests();
+        
+        this.showInsight('埃德温的回响已触发...你的理智在流失。', false);
+    },
+    
+    completeQuest(questId) {
+        const quest = this.state.quests[questId];
+        if (!quest || quest.completed || quest.failed) return;
+        
+        quest.completed = true;
+        
+        if (quest.reward) {
+            switch(quest.reward.type) {
+                case 'clue':
+                    if (quest.reward.id) this.addClue(quest.reward.id);
+                    break;
+                case 'item':
+                    if (quest.reward.id) {
+                        this.state.inventory.push(quest.reward.id);
+                        this.renderInventory();
+                    }
+                    break;
+                case 'san':
+                    this.changeSanity(quest.reward.amount);
+                    break;
+                case 'ending':
+                    setTimeout(() => {
+                        if (questId === 'escape' && this.state.quests.escape.progress >= 3) {
+                            this.ending('escape');
+                        }
+                    }, 2000);
+                    break;
+            }
+        }
+        
+        this.renderQuests();
+        this.showQuestToast(quest.title, quest.reward ? quest.reward.desc : '任务完成');
+    },
+    
+    showQuestToast(title, reward) {
+        const toast = document.getElementById('quest-toast');
+        document.getElementById('quest-toast-text').textContent = reward;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    },
+    
+    checkPockets() {
+        const pocketKey = 'pocket_' + this.state.location;
+        this.state.usedActions.add(pocketKey);
+        
+        const finds = [
+            {clue: 'pocket_note', text: '你摸到了一张折叠的纸条："深呼吸，记住你是谁。"字迹看起来像是你的...', restore: 20},
+            {item: 'medicine', text: '口袋里有一小瓶无标签的药片。', restore: 0},
+            {item: 'tobacco', text: '你找到了一包压扁的烟草。', restore: 0},
+            {clue: 'pocket_lint', text: '口袋里只有 lint 和...一片珍珠白的鳞片？上面有微小的纹路...', damage: 5},
+            {text: '口袋是空的，但内衬上有人用针刺了一行小字："快逃"', restore: 0}
+        ];
+        
+        const find = finds[Math.floor(Math.random() * finds.length)];
+        this.showNarrative(find.text);
+        
+        if (find.clue && gameData.clues[find.clue]) this.addClue(find.clue);
+        if (find.item) {
+            this.state.inventory.push(find.item);
+            this.renderInventory();
+        }
+        if (find.restore) this.changeSanity(find.restore);
+        if (find.damage) this.changeSanity(-find.damage);
+        
+        this.renderLocation();
+    },
+    
+    addClue(clueId) {
+        if (!this.state.clues.includes(clueId)) {
+            this.state.clues.push(clueId);
+            this.renderClues();
+            
+            const clue = gameData.clues[clueId];
+            if (clue) {
+                if (clue.sanEffect && !this.state.flags.amuletEquipped) {
+                    this.changeSanity(clue.sanEffect);
+                } else if (clue.sanRestore) {
+                    this.changeSanity(clue.sanRestore);
+                }
+                
+                if (clue.insight) this.showInsight(clue.insight);
+            }
+        }
+    },
+    
+    renderClues() {
+        const list = document.getElementById('clue-list');
+        if (this.state.clues.length === 0) {
+            list.innerHTML = '<div style="color:#2a2a2a; font-size:0.8rem; text-align:center; padding:20px;">未发现物证</div>';
+            return;
+        }
+        
+        list.innerHTML = this.state.clues.map(id => {
+            const clue = gameData.clues[id];
+            if (!clue) return '';
+            return `
+                <div class="clue-item" onclick="game.showClueDetail('${id}')">
+                    <div class="clue-thumb">
+                        <img src="${clue.img}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='[图]';">
+                    </div>
+                    <div class="clue-info">
+                        <div class="clue-title">${clue.title}</div>
+                        <div class="clue-meta">${clue.meta ? clue.meta.split('|')[0] : ''}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    },
+    
+    showClueDetail(id) {
+        const clue = gameData.clues[id];
+        if (!clue) return;
+
+        document.getElementById('modal-title').textContent = clue.title;
+        document.getElementById('modal-desc').textContent = clue.desc;
+        document.getElementById('modal-meta').textContent = clue.meta || '';
+        document.getElementById('evidence-img').src = clue.img || '';
+        document.getElementById('photo-caption').textContent = clue.caption || '档案编号：1926-███';
+
+        document.getElementById('clue-modal').classList.add('show');
+
+        if (clue.insight) this.showInsight(clue.insight);
+    },
+    
+    closeModal() {
+        document.getElementById('clue-modal').classList.remove('show');
+    },
+    
+    renderInventory() {
+        const grid = document.getElementById('inv-grid');
+        grid.innerHTML = this.state.inventory.map(id => {
+            const item = gameData.items[id];
+            if (!item) return '';
+            const isTentacle = id === 'tentacle';
+            const isCthunEmblem = id === 'cthun_emblem';
+            const isSelected = this.selectedItems.includes(id);
+
+            if (item.type === 'consumable') {
+                return `
+                    <div class="inv-item ${isTentacle ? 'tentacle' : ''}" onclick="game.useItem('${id}')" title="${item.desc}">
+                        <div class="inv-icon">${item.icon}</div>
+                        <div class="inv-name">${item.name}</div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="inv-item ${isSelected ? 'selected' : ''} ${isCthunEmblem ? 'cthun-emblem' : ''}" onclick="game.toggleItemSelection('${id}')" title="${item.desc} (点击选择组合)">
+                        <div class="inv-icon">${item.icon}</div>
+                        <div class="inv-name">${item.name}</div>
+                    </div>
+                `;
+            }
+        }).join('');
+
+        if (this.selectedItems.length === 2) {
+            grid.innerHTML += '<div style="grid-column: 1 / -1; text-align: center;"><button class="combine-btn" onclick="game.tryCombineItems()">尝试组合</button></div>';
+        }
+    },
+    
+    updateTentacleCounter() {
+        const counter = document.getElementById('tentacle-counter');
+        const num = document.getElementById('tentacle-num');
+        
+        if (this.state.tentacleCount > 0) {
+            counter.style.display = 'block';
+            num.textContent = this.state.tentacleCount;
+        }
+    },
+    
+    renderQuests() {
+        const list = document.getElementById('quest-list');
+        list.innerHTML = Object.entries(this.state.quests).map(([key, quest]) => {
+            let className = 'quest-item active';
+            if (quest.completed) className = 'quest-item completed';
+            if (quest.failed) className = 'quest-item failed';
+            
+            let progressText = '';
+            if (quest.progress && quest.maxProgress) {
+                progressText = ` (${quest.progress}/${quest.maxProgress})`;
+            }
+            
+            let rewardText = '';
+            if (quest.completed && quest.reward) {
+                rewardText = `<div class="quest-reward">✓ ${quest.reward.desc}</div>`;
+            } else if (quest.failed && quest.punishment) {
+                rewardText = `<div class="quest-reward">✗ ${quest.punishment.desc}</div>`;
+            }
+            
+            return `<div class="${className}">${quest.title}${progressText}${rewardText}</div>`;
+        }).join('');
+    },
+    
+    useItem(itemId) {
+        const item = gameData.items[itemId];
+        if (!item) return;
+
+        if (item.type === 'consumable' && item.effect) {
+            if (item.effect.startsWith('san+')) {
+                const amount = parseInt(item.effect.split('+')[1]);
+                this.changeSanity(amount);
+
+                const texts = {
+                    'whiskey': '烈酒灼烧着喉咙，带来短暂的温暖。',
+                    'medicine': '药片苦涩，但让你的思绪稍微清晰了一些。',
+                    'tobacco': '尼古丁冲入肺部，心跳慢慢平稳。',
+                    'elixir': '混合液体的味道难以形容，但效果很好。',
+                    'cigarette': '烟雾缭绕中，你感到片刻的宁静。'
+                };
+                this.showNarrative(texts[itemId] || '你使用了物品。');
+
+            } else if (item.effect.startsWith('san-')) {
+                const amount = parseInt(item.effect.split('-')[1]);
+                this.changeSanity(-amount);
+                this.showNarrative('你咬下了触手，一股难以形容的味道在口中蔓延。你的视野开始扭曲...');
+
+            } else if (item.effect.startsWith('hp+')) {
+                const amount = parseInt(item.effect.split('+')[1]);
+                this.changeHP(amount);
+
+                const texts = {
+                    'bandage': '你用绷带包扎了伤口，疼痛稍微减轻了一些。',
+                    'firstaid': '你打开了急救包，专业的医疗用品让你的伤势大幅好转。',
+                    'herbs': '你将草药嚼碎敷在伤口上，一股清凉感缓解了疼痛。'
+                };
+                this.showNarrative(texts[itemId] || '你使用了医疗物品，恢复了 ' + amount + ' 点生命值。');
+            }
+
+            const idx = this.state.inventory.indexOf(itemId);
+            if (idx > -1) {
+                this.state.inventory.splice(idx, 1);
+                if (itemId === 'tentacle') {
+                    this.state.tentacleCount--;
+                    this.updateTentacleCounter();
+                }
+                this.renderInventory();
+            }
+        }
+    },
+    
+    changeSanity(amount) {
+        if (this.state.flags.amuletEquipped && amount < 0) {
+            amount = Math.floor(amount * 0.6);
+        }
+        
+        this.state.sanity += amount;
+        if (this.state.sanity > 100) this.state.sanity = 100;
+        if (this.state.sanity <= 0) {
+            this.state.sanity = 0;
+            // 检查是否有5枚克苏恩纹章，触发永恒凝视结局
+            if (this.state.cthunEmblemCount >= 5) {
+                setTimeout(() => this.ending('obsession'), 1000);
+            } else if (this.state.tentacleCount >= 5) {
+                setTimeout(() => this.ending('tentacle_madness'), 1000);
+            } else {
+                setTimeout(() => this.ending('madness'), 1000);
+            }
+        }
+        
+        document.getElementById('san-bar').style.width = this.state.sanity + '%';
+        
+        let status = '稳定';
+        if (this.state.sanity < 70) status = '不安';
+        if (this.state.sanity < 40) status = '危险';
+        if (this.state.sanity < 20) status = '崩溃边缘';
+        document.getElementById('san-text').textContent = status;
+        
+        if (this.state.sanity < 50) {
+            document.getElementById('blood-layer').classList.add('active');
+        } else {
+            document.getElementById('blood-layer').classList.remove('active');
+        }
+        
+        if (Math.abs(amount) >= 15) this.renderLocation();
+    },
+    
+    changeHP(amount) {
+        this.state.hp += amount;
+        if (this.state.hp > 100) this.state.hp = 100;
+        if (this.state.hp <= 0) {
+            this.state.hp = 0;
+            if (this.state.tentacleCount >= 5) {
+                setTimeout(() => this.ending('tentacle_god'), 1000);
+            } else {
+                setTimeout(() => this.ending('death'), 1000);
+            }
+        }
+        
+        document.getElementById('hp-bar').style.width = this.state.hp + '%';
+        let status = '正常';
+        if (this.state.hp < 70) status = '受伤';
+        if (this.state.hp < 40) status = '重伤';
+        if (this.state.hp < 20) status = '濒死';
+        document.getElementById('hp-text').textContent = status;
+    },
+    
+    advanceTime(amount) {
+        this.state.time += amount;
+        document.getElementById('time-bar').style.width = this.state.time + '%';
+        
+        const hour = 22 + Math.floor(this.state.time / 10);
+        const displayHour = hour % 24;
+        const timeStr = `${displayHour.toString().padStart(2,'0')}:00`;
+        document.getElementById('time-text').textContent = timeStr;
+        
+        if (this.state.time >= 100) {
+            if (this.state.quests.escape.progress >= 3) {
+                this.ending('escape');
+            } else if (this.state.tentacleCount >= 5) {
+                this.ending('tentacle_ascension');
+            } else {
+                this.ending('time_up');
+            }
+        }
+    },
+    
+    updateHUD() {
+        document.getElementById('san-bar').style.width = this.state.sanity + '%';
+        document.getElementById('hp-bar').style.width = this.state.hp + '%';
+        this.updateVisualEffects();
+    },
+
+    updateVisualEffects() {
+        const sanityEffect = document.getElementById('sanity-effect');
+        const distortionEffect = document.getElementById('distortion-effect');
+
+        if (this.state.sanity < 40) {
+            sanityEffect.classList.add('active');
+        } else {
+            sanityEffect.classList.remove('active');
+        }
+
+        if (this.state.sanity < 25) {
+            distortionEffect.classList.add('active');
+        } else {
+            distortionEffect.classList.remove('active');
+        }
+    },
+
+    toggleItemSelection(itemId) {
+        const idx = this.selectedItems.indexOf(itemId);
+        if (idx > -1) {
+            this.selectedItems.splice(idx, 1);
+        } else if (this.selectedItems.length < 2) {
+            this.selectedItems.push(itemId);
+        }
+        this.renderInventory();
+
+        if (this.selectedItems.length === 2) {
+            this.tryCombineItems();
+        }
+    },
+
+    tryCombineItems() {
+        const [item1, item2] = this.selectedItems.sort();
+        const recipeKey = item1 + '+' + item2;
+
+        if (gameData.recipes[recipeKey]) {
+            const recipe = gameData.recipes[recipeKey];
+
+            this.selectedItems.forEach(id => {
+                const idx = this.state.inventory.indexOf(id);
+                if (idx > -1) this.state.inventory.splice(idx, 1);
+            });
+
+            this.state.inventory.push(recipe.result);
+            this.showNarrative(recipe.desc);
+            this.renderInventory();
+        }
+
+        this.selectedItems = [];
+    },
+
+    saveGame() {
+        const saveData = {
+            sanity: this.state.sanity,
+            hp: this.state.hp,
+            time: this.state.time,
+            location: this.state.location,
+            inventory: this.state.inventory,
+            clues: this.state.clues,
+            tentacleCount: this.state.tentacleCount,
+            cthunEmblemCount: this.state.cthunEmblemCount,
+            flags: this.state.flags,
+            usedActions: Array.from(this.state.usedActions),
+            quests: this.state.quests
+        };
+
+        localStorage.setItem('abyssArchive_save', JSON.stringify(saveData));
+        this.showNarrative('游戏进度已保存。');
+    },
+
+    loadGame() {
+        const saveData = localStorage.getItem('abyssArchive_save');
+        if (saveData) {
+            const data = JSON.parse(saveData);
+            this.state.sanity = data.sanity || 100;
+            this.state.hp = data.hp || 100;
+            this.state.time = data.time || 0;
+            this.state.location = data.location || 'mansion';
+            this.state.inventory = data.inventory || ['matches', 'flashlight', 'whiskey'];
+            this.state.clues = data.clues || [];
+            this.state.tentacleCount = data.tentacleCount || 0;
+            this.state.cthunEmblemCount = data.cthunEmblemCount || 0;
+            this.state.flags = data.flags || { amuletEquipped: false, edwinEchoTriggered: false, edwinFound: false, escapeRouteFound: false, truthRevealed: false };
+            this.state.usedActions = new Set(data.usedActions || []);
+            if (data.quests) this.state.quests = data.quests;
+            this.showNarrative('已加载上次保存的进度。');
+        }
+    },
+
+    toggleHint() {
+        const panel = document.getElementById('hint-panel');
+        panel.classList.toggle('show');
+        this.updateHint();
+    },
+
+    updateHint() {
+        let hint = '';
+        const clues = this.state.clues;
+
+        if (clues.length === 0) {
+            hint = '从检查壁炉开始你的调查，那里可能藏有重要线索。';
+        } else if (!clues.includes('key_silver')) {
+            hint = '日记的夹层中似乎藏着什么东西...';
+        } else if (!clues.includes('edwin_letter')) {
+            hint = '码头上的稻草人穿着熟悉的外套...';
+        } else if (!clues.includes('escape_route')) {
+            hint = '灯塔密室中可能藏着逃生的秘密。';
+        } else {
+            hint = '你已经收集了足够的线索，是时候做出选择了。';
+        }
+
+        document.getElementById('hint-text').textContent = hint;
+    },
+    
+    showInsight(text, isHeal = false) {
+        const box = document.getElementById('insight-box');
+        document.getElementById('insight-text').textContent = text;
+        box.className = 'insight-box show';
+        setTimeout(() => box.classList.remove('show'), 5000);
+    },
+    
+    showNarrative(text) {
+        const div = document.createElement('div');
+        div.style.marginTop = '15px';
+        div.style.padding = '15px';
+        div.style.background = 'rgba(15,25,15,0.5)';
+        div.style.borderLeft = '2px solid #3a3a3a';
+        div.style.color = '#7a8a7a';
+        div.innerHTML = text;
+        document.getElementById('narrative').appendChild(div);
+    },
+    
+    ending(type) {
+        const endings = {
+            madness: { 
+                title: '同化完成', 
+                desc: '你理解了真相。当你看向水面时，你看到了自己的倒影——鳞片、鳃、和无尽的智慧。你微笑着走进大海，因为你知道，你终于回家了。' 
+            },
+            obsession: { 
+                title: '永恒凝视', 
+                desc: '你直视了那不可名状的存在。你的肉体虽然还在，但灵魂已经成为了祂的一部分。你将在深渊中永恒地漂浮，见证宇宙的真谛。' 
+            },
+            death: { 
+                title: '生命终结', 
+                desc: '你的心脏停止了跳动。这也许是最好的结局——至少你以人类的身份死去，而非某种...鱼。' 
+            },
+            time_up: { 
+                title: '群星归位', 
+                desc: '时间到了。你听到了巨大的水声，看到了绿色的手笼罩了天空。拉莱耶升起了，而你...你在尖叫中成为了庆典的一部分。' 
+            },
+            escape: {
+                title: '侥幸逃脱',
+                desc: '你逃出了因斯茅斯，但那些梦境永远不会停止。每当你看向海面，你知道祂们在等你。总有一天，你会回去的。但至少现在，你还活着。'
+            },
+            escape_sane: {
+                title: '清醒逃脱',
+                desc: '你保持着清醒的头脑逃离了因斯茅斯。虽然那些恐怖的景象仍在你脑海中挥之不去，但你成功抵抗了深渊的召唤。你向当局报告了这里发生的一切，但没有人相信你。至少，你还活着，并且还是人类。'
+            },
+            escape_mad: {
+                title: '疯狂逃脱',
+                desc: '你逃出了因斯茅斯，但你的理智已经支离破碎。你在荒野中游荡，喃喃自语着关于深海城市和古老神明的故事。人们把你当作疯子关进了精神病院。但在那些漫长的夜晚，你仍能听到海里的歌声在召唤你...'
+            },
+            tentacle_god: {
+                title: '触手之神',
+                desc: '你倒下了，但手中的五条触手开始蠕动。它们缠绕在一起，形成了一个模糊的人形。你感到自己的意识被吸入其中，成为了某种更伟大的存在的一部分。你不再是你，你是祂们的使者，深渊的代言人。'
+            },
+            tentacle_ascension: {
+                title: '触手飞升',
+                desc: '群星归位的时刻，你手中的五条触手突然活了过来。它们刺入你的皮肤，与你的血管融合。你感到前所未有的力量涌入体内。当拉莱耶升起时，你不再是祭品——你是新世界的先驱，触手之神的人间化身。'
+            },
+            tentacle_madness: {
+                title: '触手同化',
+                desc: '你的理智崩溃了，但五条触手保护了你。它们包裹住你的身体，将你拖入深海。在那里，你看到了埃德温——或者说，曾经是埃德温的东西。他向你伸出手，而你也伸出了手。你们终于团聚了。'
+            }
+        };
+        
+        const end = endings[type];
+        if (!end) return;
+        
+        document.getElementById('ending-title').textContent = end.title;
+        document.getElementById('ending-desc').textContent = end.desc;
+        document.getElementById('ending-screen').classList.add('show');
+    },
+    
+    // ==================== 深渊触须小游戏 ====================
+    miniGame: {
+        canvas: null,
+        ctx: null,
+        animationId: null,
+        isRunning: false,
+        player: { x: 300, y: 200, radius: 8, vx: 0, vy: 0, speed: 4 },
+        tentacles: [],
+        runes: [],
+        particles: [],
+        runesCollected: 0,
+        timeLeft: 12,
+        lastTime: 0,
+        keys: {},
+        mouse: { x: 300, y: 200, active: false },
+        hpLoss: 15,
+        onComplete: null,
+        difficultyMultiplier: 1
+    },
+    
+    startTentacleGame(hpLoss, onComplete) {
+        this.miniGame.hpLoss = hpLoss;
+        this.miniGame.onComplete = onComplete;
+        this.miniGame.runesCollected = 0;
+        this.miniGame.timeLeft = 12; // 减少时间限制
+        this.miniGame.tentacles = [];
+        this.miniGame.runes = [];
+        this.miniGame.particles = [];
+        this.miniGame.player = { x: 300, y: 200, radius: 8, vx: 0, vy: 0, speed: 4 };
+        this.miniGame.keys = {};
+        this.miniGame.mouse = { x: 300, y: 200, active: false };
+        this.miniGame.difficultyMultiplier = 1;
+        
+        // 根据理智值调整难度 - 提升难度
+        const sanity = this.state.sanity;
+        let tentacleCount = 4; // 基础数量增加
+        let tentacleSpeed = 1.3; // 基础速度提高
+        let trackerCount = 0; // 追踪型触须数量
+        
+        if (sanity < 30) { 
+            tentacleCount = 8; 
+            tentacleSpeed = 2.2; 
+            trackerCount = 3;
+        }
+        else if (sanity < 50) { 
+            tentacleCount = 7; 
+            tentacleSpeed = 1.9; 
+            trackerCount = 2;
+        }
+        else if (sanity < 70) { 
+            tentacleCount = 5; 
+            tentacleSpeed = 1.6; 
+            trackerCount = 1;
+        }
+        
+        // 初始化普通触须
+        for (let i = 0; i < tentacleCount - trackerCount; i++) {
+            this.spawnTentacle(tentacleSpeed);
+        }
+        
+        // 初始化追踪型触须
+        for (let i = 0; i < trackerCount; i++) {
+            this.spawnTrackerTentacle(tentacleSpeed * 0.7);
+        }
+        
+        // 初始化符文
+        this.spawnRune();
+        this.spawnRune();
+        this.spawnRune();
+        
+        // 显示游戏界面
+        document.getElementById('tentacle-game').classList.add('show');
+        document.getElementById('game-result').classList.remove('show');
+        
+        this.miniGame.canvas = document.getElementById('tentacle-canvas');
+        this.miniGame.ctx = this.miniGame.canvas.getContext('2d');
+        this.miniGame.isRunning = true;
+        this.miniGame.lastTime = performance.now();
+        
+        // 绑定控制
+        this.bindGameControls();
+        
+        // 开始游戏循环
+        this.miniGame.animationId = requestAnimationFrame((t) => this.gameLoop(t));
+        
+        this.updateGameUI();
+    },
+    
+    spawnTentacle(speedMultiplier) {
+        const side = Math.floor(Math.random() * 4);
+        let x, y, vx, vy;
+        const speed = (1 + Math.random() * 0.8) * speedMultiplier;
+        
+        switch(side) {
+            case 0: x = Math.random() * 600; y = -30; vx = (Math.random() - 0.5) * speed; vy = speed; break;
+            case 1: x = 630; y = Math.random() * 400; vx = -speed; vy = (Math.random() - 0.5) * speed; break;
+            case 2: x = Math.random() * 600; y = 430; vx = (Math.random() - 0.5) * speed; vy = -speed; break;
+            case 3: x = -30; y = Math.random() * 400; vx = speed; vy = (Math.random() - 0.5) * speed; break;
+        }
+        
+        const segments = [];
+        const segCount = 10 + Math.floor(Math.random() * 6); // 增加触须长度
+        for (let i = 0; i < segCount; i++) {
+            segments.push({ x: x - vx * i * 3, y: y - vy * i * 3 });
+        }
+        
+        this.miniGame.tentacles.push({
+            segments: segments,
+            vx: vx,
+            vy: vy,
+            angle: Math.atan2(vy, vx),
+            wiggle: Math.random() * Math.PI * 2,
+            color: `hsl(${120 + Math.random() * 60}, 60%, ${20 + Math.random() * 15}%)`,
+            isTracker: false,
+            dashCooldown: 0,
+            baseSpeed: speed
+        });
+    },
+    
+    spawnTrackerTentacle(speedMultiplier) {
+        // 追踪型触须 - 从随机位置生成，会追踪玩家
+        const side = Math.floor(Math.random() * 4);
+        let x, y;
+        
+        switch(side) {
+            case 0: x = Math.random() * 600; y = -40; break;
+            case 1: x = 640; y = Math.random() * 400; break;
+            case 2: x = Math.random() * 600; y = 440; break;
+            case 3: x = -40; y = Math.random() * 400; break;
+        }
+        
+        const segments = [];
+        const segCount = 12 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < segCount; i++) {
+            segments.push({ x: x, y: y });
+        }
+        
+        this.miniGame.tentacles.push({
+            segments: segments,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            wiggle: Math.random() * Math.PI * 2,
+            color: `hsl(${80 + Math.random() * 40}, 70%, 25%)`, // 更深的绿色
+            isTracker: true,
+            dashCooldown: 0,
+            baseSpeed: speedMultiplier
+        });
+    },
+    
+    spawnRune() {
+        let x, y, safe;
+        do {
+            x = 50 + Math.random() * 500;
+            y = 50 + Math.random() * 300;
+            safe = true;
+            // 确保符文不会生成在玩家附近
+            const dx = x - this.miniGame.player.x;
+            const dy = y - this.miniGame.player.y;
+            if (Math.sqrt(dx * dx + dy * dy) < 80) safe = false;
+        } while (!safe);
+        
+        this.miniGame.runes.push({
+            x: x,
+            y: y,
+            radius: 12,
+            pulse: 0,
+            collected: false
+        });
+    },
+    
+    bindGameControls() {
+        const canvas = this.miniGame.canvas;
+        
+        this._gameKeyDown = (e) => {
+            this.miniGame.keys[e.key.toLowerCase()] = true;
+        };
+        this._gameKeyUp = (e) => {
+            this.miniGame.keys[e.key.toLowerCase()] = false;
+        };
+        this._gameMouseMove = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            this.miniGame.mouse.x = (e.clientX - rect.left) * (600 / rect.width);
+            this.miniGame.mouse.y = (e.clientY - rect.top) * (400 / rect.height);
+            this.miniGame.mouse.active = true;
+        };
+        this._gameMouseDown = () => {
+            this.miniGame.mouse.active = true;
+        };
+        this._gameMouseUp = () => {
+            this.miniGame.mouse.active = false;
+        };
+        
+        document.addEventListener('keydown', this._gameKeyDown);
+        document.addEventListener('keyup', this._gameKeyUp);
+        canvas.addEventListener('mousemove', this._gameMouseMove);
+        canvas.addEventListener('mousedown', this._gameMouseDown);
+        canvas.addEventListener('mouseup', this._gameMouseUp);
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            this.miniGame.mouse.x = (touch.clientX - rect.left) * (600 / rect.width);
+            this.miniGame.mouse.y = (touch.clientY - rect.top) * (400 / rect.height);
+            this.miniGame.mouse.active = true;
+        }, { passive: false });
+    },
+    
+    unbindGameControls() {
+        document.removeEventListener('keydown', this._gameKeyDown);
+        document.removeEventListener('keyup', this._gameKeyUp);
+        this.miniGame.canvas.removeEventListener('mousemove', this._gameMouseMove);
+        this.miniGame.canvas.removeEventListener('mousedown', this._gameMouseDown);
+        this.miniGame.canvas.removeEventListener('mouseup', this._gameMouseUp);
+    },
+    
+    gameLoop(timestamp) {
+        if (!this.miniGame.isRunning) return;
+        
+        const dt = (timestamp - this.miniGame.lastTime) / 1000;
+        this.miniGame.lastTime = timestamp;
+        
+        this.updateGame(dt);
+        this.renderGame();
+        
+        this.miniGame.animationId = requestAnimationFrame((t) => this.gameLoop(t));
+    },
+    
+    updateGame(dt) {
+        const player = this.miniGame.player;
+        
+        // 更新计时器
+        this.miniGame.timeLeft -= dt;
+        if (this.miniGame.timeLeft <= 0) {
+            this.endMiniGame(true);
+            return;
+        }
+        
+        // 玩家移动 - 键盘
+        let dx = 0, dy = 0;
+        if (this.miniGame.keys['w'] || this.miniGame.keys['arrowup']) dy -= 1;
+        if (this.miniGame.keys['s'] || this.miniGame.keys['arrowdown']) dy += 1;
+        if (this.miniGame.keys['a'] || this.miniGame.keys['arrowleft']) dx -= 1;
+        if (this.miniGame.keys['d'] || this.miniGame.keys['arrowright']) dx += 1;
+        
+        // 玩家移动 - 鼠标拖拽
+        if (this.miniGame.mouse.active) {
+            const mx = this.miniGame.mouse.x - player.x;
+            const my = this.miniGame.mouse.y - player.y;
+            const dist = Math.sqrt(mx * mx + my * my);
+            if (dist > 5) {
+                dx += mx / dist;
+                dy += my / dist;
+            }
+        }
+        
+        // 归一化并应用速度
+        if (dx !== 0 || dy !== 0) {
+            const len = Math.sqrt(dx * dx + dy * dy);
+            player.vx = (dx / len) * player.speed;
+            player.vy = (dy / len) * player.speed;
+        } else {
+            player.vx *= 0.9;
+            player.vy *= 0.9;
+        }
+        
+        player.x += player.vx;
+        player.y += player.vy;
+        
+        // 边界限制
+        player.x = Math.max(player.radius, Math.min(600 - player.radius, player.x));
+        player.y = Math.max(player.radius, Math.min(400 - player.radius, player.y));
+        
+        // 更新触须
+        this.miniGame.tentacles.forEach(tentacle => {
+            const head = tentacle.segments[0];
+            
+            if (tentacle.isTracker) {
+                // 追踪型触须 - 追踪玩家位置
+                const dx = player.x - head.x;
+                const dy = player.y - head.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                // 冲刺冷却
+                tentacle.dashCooldown -= dt;
+                
+                // 随机冲刺
+                if (tentacle.dashCooldown <= 0 && Math.random() > 0.95) {
+                    tentacle.dashCooldown = 2; // 2秒冷却
+                    const dashSpeed = tentacle.baseSpeed * 3; // 冲刺速度是基础的3倍
+                    if (dist > 0) {
+                        tentacle.vx = (dx / dist) * dashSpeed;
+                        tentacle.vy = (dy / dist) * dashSpeed;
+                    }
+                }
+                
+                // 正常追踪
+                const trackSpeed = tentacle.dashCooldown > 1.5 ? tentacle.baseSpeed * 3 : tentacle.baseSpeed;
+                if (dist > 0) {
+                    tentacle.vx += (dx / dist) * trackSpeed * 0.1;
+                    tentacle.vy += (dy / dist) * trackSpeed * 0.1;
+                }
+                
+                // 限制最大速度
+                const maxSpeed = tentacle.baseSpeed * 2.5;
+                const currentSpeed = Math.sqrt(tentacle.vx * tentacle.vx + tentacle.vy * tentacle.vy);
+                if (currentSpeed > maxSpeed) {
+                    tentacle.vx = (tentacle.vx / currentSpeed) * maxSpeed;
+                    tentacle.vy = (tentacle.vy / currentSpeed) * maxSpeed;
+                }
+                
+                head.x += tentacle.vx;
+                head.y += tentacle.vy;
+                
+                // 追踪型触须会穿墙重新生成
+                if (head.x < -60 || head.x > 660 || head.y < -60 || head.y > 460) {
+                    const side = Math.floor(Math.random() * 4);
+                    switch(side) {
+                        case 0: head.x = Math.random() * 600; head.y = -40; break;
+                        case 1: head.x = 640; head.y = Math.random() * 400; break;
+                        case 2: head.x = Math.random() * 600; head.y = 440; break;
+                        case 3: head.x = -40; head.y = Math.random() * 400; break;
+                    }
+                    tentacle.vx = 0;
+                    tentacle.vy = 0;
+                }
+            } else {
+                // 普通触须
+                head.x += tentacle.vx;
+                head.y += tentacle.vy;
+                
+                // 随机加速冲刺
+                tentacle.dashCooldown -= dt;
+                if (tentacle.dashCooldown <= 0 && Math.random() > 0.98) {
+                    tentacle.dashCooldown = 3; // 3秒冷却
+                    tentacle.vx *= 2.5;
+                    tentacle.vy *= 2.5;
+                }
+                
+                // 逐渐恢复正常速度
+                const currentSpeed = Math.sqrt(tentacle.vx * tentacle.vx + tentacle.vy * tentacle.vy);
+                if (currentSpeed > tentacle.baseSpeed * 1.5) {
+                    tentacle.vx *= 0.95;
+                    tentacle.vy *= 0.95;
+                }
+                
+                // 边界反弹
+                if (head.x < -50 || head.x > 650) tentacle.vx *= -1;
+                if (head.y < -50 || head.y > 450) tentacle.vy *= -1;
+            }
+            
+            // 跟随身体
+            for (let i = 1; i < tentacle.segments.length; i++) {
+                const prev = tentacle.segments[i - 1];
+                const curr = tentacle.segments[i];
+                const dx = prev.x - curr.x;
+                const dy = prev.y - curr.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const targetDist = 5; // 稍微缩短段间距
+                if (dist > 0) {
+                    curr.x = prev.x - (dx / dist) * targetDist;
+                    curr.y = prev.y - (dy / dist) * targetDist;
+                }
+            }
+            
+            // 摆动效果
+            tentacle.wiggle += 0.12;
+        });
+        
+        // 碰撞检测 - 触须
+        for (const tentacle of this.miniGame.tentacles) {
+            for (const seg of tentacle.segments) {
+                const dx = player.x - seg.x;
+                const dy = player.y - seg.y;
+                if (Math.sqrt(dx * dx + dy * dy) < player.radius + 4) {
+                    this.endMiniGame(false);
+                    return;
+                }
+            }
+        }
+        
+        // 碰撞检测 - 符文
+        this.miniGame.runes.forEach((rune, index) => {
+            if (rune.collected) return;
+            const dx = player.x - rune.x;
+            const dy = player.y - rune.y;
+            if (Math.sqrt(dx * dx + dy * dy) < player.radius + rune.radius) {
+                rune.collected = true;
+                this.miniGame.runesCollected++;
+                this.spawnParticles(rune.x, rune.y, '#5a7a5a');
+                
+                // 收集3个符文胜利
+                if (this.miniGame.runesCollected >= 3) {
+                    this.endMiniGame(true);
+                    return;
+                }
+                
+                // 补充新符文
+                setTimeout(() => this.spawnRune(), 500);
+            }
+            rune.pulse += dt * 3;
+        });
+        
+        // 更新粒子
+        this.miniGame.particles = this.miniGame.particles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= dt;
+            p.vy += 0.1; // 重力
+            return p.life > 0;
+        });
+        
+        this.updateGameUI();
+    },
+    
+    spawnParticles(x, y, color) {
+        for (let i = 0; i < 12; i++) {
+            const angle = (Math.PI * 2 * i) / 12;
+            this.miniGame.particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * 3,
+                vy: Math.sin(angle) * 3,
+                life: 0.8,
+                color: color
+            });
+        }
+    },
+    
+    renderGame() {
+        const ctx = this.miniGame.ctx;
+        const canvas = this.miniGame.canvas;
+        
+        // 清空画布
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, 600, 400);
+        
+        // 绘制背景网格
+        ctx.strokeStyle = '#1a2a1a';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < 600; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, 400);
+            ctx.stroke();
+        }
+        for (let y = 0; y < 400; y += 40) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(600, y);
+            ctx.stroke();
+        }
+        
+        // 绘制符文
+        this.miniGame.runes.forEach(rune => {
+            if (rune.collected) return;
+            const pulse = Math.sin(rune.pulse) * 3;
+            
+            // Elder Sign 符文
+            ctx.save();
+            ctx.translate(rune.x, rune.y);
+            ctx.strokeStyle = '#5a7a5a';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 10 + pulse;
+            ctx.shadowColor = '#5a7a5a';
+            
+            // 绘制 Elder Sign（简化版）
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const angle = (Math.PI * 2 * i) / 8;
+                const r = i % 2 === 0 ? rune.radius : rune.radius * 0.5;
+                const x = Math.cos(angle) * r;
+                const y = Math.sin(angle) * r;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            
+            // 中心火焰
+            ctx.fillStyle = `rgba(90, 122, 90, ${0.5 + Math.sin(rune.pulse) * 0.3})`;
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        });
+        
+        // 绘制触须
+        this.miniGame.tentacles.forEach(tentacle => {
+            ctx.save();
+            ctx.strokeStyle = tentacle.color;
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = tentacle.color;
+            
+            ctx.beginPath();
+            tentacle.segments.forEach((seg, i) => {
+                const wiggle = Math.sin(tentacle.wiggle + i * 0.3) * 3;
+                const x = seg.x + Math.cos(tentacle.angle + Math.PI / 2) * wiggle;
+                const y = seg.y + Math.sin(tentacle.angle + Math.PI / 2) * wiggle;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            
+            // 吸盘
+            ctx.fillStyle = '#1a0a1a';
+            tentacle.segments.forEach((seg, i) => {
+                if (i % 2 === 0) {
+                    const wiggle = Math.sin(tentacle.wiggle + i * 0.3) * 3;
+                    const x = seg.x + Math.cos(tentacle.angle + Math.PI / 2) * wiggle;
+                    const y = seg.y + Math.sin(tentacle.angle + Math.PI / 2) * wiggle;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            
+            ctx.restore();
+        });
+        
+        // 绘制玩家（理智核心）
+        const player = this.miniGame.player;
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        
+        // 外圈光晕
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, player.radius * 2);
+        gradient.addColorStop(0, 'rgba(90, 122, 90, 0.8)');
+        gradient.addColorStop(1, 'rgba(90, 122, 90, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius * 2, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // 核心
+        ctx.fillStyle = '#7a9a7a';
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.restore();
+        
+        // 绘制粒子
+        this.miniGame.particles.forEach(p => {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    },
+    
+    updateGameUI() {
+        document.getElementById('game-timer').textContent = Math.max(0, this.miniGame.timeLeft).toFixed(1) + 's';
+        document.getElementById('game-runes').textContent = `符文: ${this.miniGame.runesCollected}/3`;
+    },
+    
+    endMiniGame(victory) {
+        this.miniGame.isRunning = false;
+        cancelAnimationFrame(this.miniGame.animationId);
+        this.unbindGameControls();
+        
+        const resultDiv = document.getElementById('game-result');
+        const titleDiv = document.getElementById('game-result-title');
+        const descDiv = document.getElementById('game-result-desc');
+        
+        resultDiv.classList.add('show');
+        
+        if (victory) {
+            titleDiv.textContent = '抵抗成功';
+            titleDiv.style.color = '#5a7a5a';
+            descDiv.textContent = '你在深渊的触须中存活下来，并在混乱中抓住了一条扭动的触手...';
+            this.miniGame.onComplete(true, 1);
+        } else {
+            // 失败时掷骰子减免伤害
+            const roll = Math.floor(Math.random() * 6) + 1;
+            let damage = this.miniGame.hpLoss;
+            let damageText = '';
+            
+            if (roll <= 3) {
+                damage = Math.floor(damage / 2);
+                damageText = `（骰子点数：${roll} - 伤害减半！）`;
+            } else {
+                damageText = `（骰子点数：${roll}）`;
+            }
+            
+            titleDiv.textContent = '被触须捕获';
+            titleDiv.style.color = '#7a4a4a';
+            descDiv.textContent = `深渊的触须缠绕住了你...你受到了 ${damage} 点伤害！${damageText}`;
+            this.miniGame.onComplete(false, damage);
+        }
+    },
+    
+    surrenderMiniGame() {
+        this.endMiniGame(false);
+    },
+    
+    closeMiniGame() {
+        document.getElementById('tentacle-game').classList.remove('show');
+        document.getElementById('game-result').classList.remove('show');
+    },
+    
+    // ==================== 小游戏集成到危险场景 ====================
+    handleDangerActionWithGame(actionType, hpLoss, narrativeText) {
+        this.showNarrative(narrativeText);
+        this.showNarrative('【深渊触须】深渊的力量正在逼近...');
+        
+        this.startTentacleGame(hpLoss, (victory, value) => {
+            if (victory) {
+                // 胜利获得触须
+                this.state.inventory.push('tentacle');
+                this.state.tentacleCount++;
+                this.renderInventory();
+                this.updateTentacleCounter();
+                this.showNarrative('你在深渊的触须中存活下来，并在混乱中抓住了一条扭动的触手...');
+                this.showInsight('你获得了一条克苏鲁的触手，它可以食用，但代价是理智...');
+            } else {
+                // 失败扣除HP
+                this.changeHP(-value);
+                this.showNarrative(`你受到了 ${value} 点伤害！`);
+            }
+            this.updateHUD();
+            this.renderLocation();
+        });
+    },
+    
+    // ==================== 克苏恩之眼小游戏 ====================
+    cthunGame: {
+        canvas: null,
+        ctx: null,
+        animationId: null,
+        isRunning: false,
+        eyes: [],
+        fakeEyes: [],
+        tentacles: [],
+        particles: [],
+        eyesClicked: 0,
+        timeLeft: 10,
+        lastTime: 0,
+        mouse: { x: 0, y: 0 },
+        sanityLoss: 10,
+        onComplete: null
+    },
+    
+    startCthunGame(sanityLoss, onComplete) {
+        this.cthunGame.sanityLoss = sanityLoss;
+        this.cthunGame.onComplete = onComplete;
+        this.cthunGame.eyesClicked = 0;
+        this.cthunGame.timeLeft = 11;
+        this.cthunGame.eyes = [];
+        this.cthunGame.fakeEyes = [];
+        this.cthunGame.tentacles = [];
+        this.cthunGame.particles = [];
+        this.cthunGame.mouse = { x: 0, y: 0 };
+        
+        // 根据理智值调整难度 - 提升难度
+        const sanity = this.state.sanity;
+        let eyeSpawnRate = 1.2; // 眼睛生成间隔缩短
+        let tentacleCount = 3; // 基础触手数量增加
+        let fakeEyeChance = 0.2; // 假眼睛出现概率
+        
+        if (sanity < 30) { 
+            eyeSpawnRate = 0.6; 
+            tentacleCount = 7; 
+            fakeEyeChance = 0.5;
+        }
+        else if (sanity < 50) { 
+            eyeSpawnRate = 0.8; 
+            tentacleCount = 5; 
+            fakeEyeChance = 0.35;
+        }
+        else if (sanity < 70) { 
+            eyeSpawnRate = 1.0; 
+            tentacleCount = 4; 
+            fakeEyeChance = 0.25;
+        }
+        
+        this.cthunGame.eyeSpawnRate = eyeSpawnRate;
+        this.cthunGame.fakeEyeChance = fakeEyeChance;
+        this.cthunGame.lastEyeSpawn = 0;
+        
+        // 初始化触手干扰
+        for (let i = 0; i < tentacleCount; i++) {
+            this.spawnCthunTentacle();
+        }
+        
+        // 初始生成一些眼睛
+        for (let i = 0; i < 3; i++) {
+            this.spawnCthunEye();
+        }
+        
+        // 显示游戏界面
+        document.getElementById('cthun-game').classList.add('show');
+        document.getElementById('cthun-result').classList.remove('show');
+        
+        this.cthunGame.canvas = document.getElementById('cthun-canvas');
+        this.cthunGame.ctx = this.cthunGame.canvas.getContext('2d');
+        this.cthunGame.isRunning = true;
+        this.cthunGame.lastTime = performance.now();
+        
+        // 绑定控制
+        this.bindCthunControls();
+        
+        // 开始游戏循环
+        this.cthunGame.animationId = requestAnimationFrame((t) => this.cthunGameLoop(t));
+        
+        this.updateCthunUI();
+    },
+    
+    spawnCthunEye() {
+        const margin = 50;
+        const isFake = Math.random() < this.cthunGame.fakeEyeChance;
+        
+        const eyeData = {
+            x: margin + Math.random() * (600 - margin * 2),
+            y: margin + Math.random() * (400 - margin * 2),
+            radius: 16 + Math.random() * 6,
+            pulse: Math.random() * Math.PI * 2,
+            clicked: false,
+            life: 3,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: (Math.random() - 0.5) * 1.5,
+            isFake: isFake
+        };
+        
+        if (isFake) {
+            this.cthunGame.fakeEyes.push(eyeData);
+        } else {
+            this.cthunGame.eyes.push(eyeData);
+        }
+    },
+    
+    spawnCthunTentacle() {
+        const side = Math.floor(Math.random() * 4);
+        let x, y, vx, vy;
+        const speed = 2 + Math.random() * 1.5;
+        
+        switch(side) {
+            case 0: x = Math.random() * 600; y = -40; vx = (Math.random() - 0.5) * 2.5; vy = speed; break;
+            case 1: x = 640; y = Math.random() * 400; vx = -speed; vy = (Math.random() - 0.5) * 2.5; break;
+            case 2: x = Math.random() * 600; y = 440; vx = (Math.random() - 0.5) * 2.5; vy = -speed; break;
+            case 3: x = -40; y = Math.random() * 400; vx = speed; vy = (Math.random() - 0.5) * 2.5; break;
+        }
+        
+        this.cthunGame.tentacles.push({
+            x: x,
+            y: y,
+            vx: vx,
+            vy: vy,
+            segments: [],
+            wiggle: Math.random() * Math.PI * 2,
+            dashTimer: 0
+        });
+    },
+    
+    bindCthunControls() {
+        const canvas = this.cthunGame.canvas;
+        
+        this._cthunMouseMove = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            this.cthunGame.mouse.x = (e.clientX - rect.left) * (600 / rect.width);
+            this.cthunGame.mouse.y = (e.clientY - rect.top) * (400 / rect.height);
+        };
+        
+        this._cthunClick = (e) => {
+            if (!this.cthunGame.isRunning) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) * (600 / rect.width);
+            const clickY = (e.clientY - rect.top) * (400 / rect.height);
+            
+            // 检查是否点击到眼睛
+            let hit = false;
+            this.cthunGame.eyes.forEach(eye => {
+                if (eye.clicked) return;
+                const dx = clickX - eye.x;
+                const dy = clickY - eye.y;
+                if (Math.sqrt(dx * dx + dy * dy) < eye.radius + 8) {
+                    eye.clicked = true;
+                    this.cthunGame.eyesClicked++;
+                    this.spawnCthunParticles(eye.x, eye.y, '#8a6aca');
+                    hit = true;
+                    
+                    if (this.cthunGame.eyesClicked >= 9) {
+                        this.endCthunGame(true);
+                        return;
+                    }
+                }
+            });
+            
+            // 检查是否点击到假眼睛（惩罚）
+            if (!hit) {
+                this.cthunGame.fakeEyes.forEach(eye => {
+                    if (eye.clicked) return;
+                    const dx = clickX - eye.x;
+                    const dy = clickY - eye.y;
+                    if (Math.sqrt(dx * dx + dy * dy) < eye.radius + 8) {
+                        eye.clicked = true;
+                        hit = true;
+                        this.changeSanity(-5);
+                        this.showNarrative('你点击了假眼睛...这是克苏恩的幻象！');
+                        this.spawnCthunParticles(eye.x, eye.y, '#5a3a4a');
+                    }
+                });
+            }
+            
+            // 检查是否点击到触手（惩罚）
+            if (!hit) {
+                this.cthunGame.tentacles.forEach(tentacle => {
+                    const dx = clickX - tentacle.x;
+                    const dy = clickY - tentacle.y;
+                    if (Math.sqrt(dx * dx + dy * dy) < 25) {
+                        this.changeSanity(-4);
+                        this.showNarrative('你触碰到了克苏恩的触须...理智在流失！');
+                    }
+                });
+            }
+        };
+        
+        canvas.addEventListener('mousemove', this._cthunMouseMove);
+        canvas.addEventListener('click', this._cthunClick);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (touch.clientX - rect.left) * (600 / rect.width);
+            const clickY = (touch.clientY - rect.top) * (400 / rect.height);
+            
+            let hit = false;
+            
+            this.cthunGame.eyes.forEach(eye => {
+                if (eye.clicked) return;
+                const dx = clickX - eye.x;
+                const dy = clickY - eye.y;
+                if (Math.sqrt(dx * dx + dy * dy) < eye.radius + 12) {
+                    eye.clicked = true;
+                    this.cthunGame.eyesClicked++;
+                    this.spawnCthunParticles(eye.x, eye.y, '#8a6aca');
+                    hit = true;
+                    
+                    if (this.cthunGame.eyesClicked >= 9) {
+                        this.endCthunGame(true);
+                    }
+                }
+            });
+            
+            // 检查假眼睛
+            if (!hit) {
+                this.cthunGame.fakeEyes.forEach(eye => {
+                    if (eye.clicked) return;
+                    const dx = clickX - eye.x;
+                    const dy = clickY - eye.y;
+                    if (Math.sqrt(dx * dx + dy * dy) < eye.radius + 12) {
+                        eye.clicked = true;
+                        this.changeSanity(-5);
+                        this.spawnCthunParticles(eye.x, eye.y, '#5a3a4a');
+                    }
+                });
+            }
+        }, { passive: false });
+    },
+    
+    unbindCthunControls() {
+        this.cthunGame.canvas.removeEventListener('mousemove', this._cthunMouseMove);
+        this.cthunGame.canvas.removeEventListener('click', this._cthunClick);
+    },
+    
+    spawnCthunParticles(x, y, color) {
+        for (let i = 0; i < 10; i++) {
+            const angle = (Math.PI * 2 * i) / 10;
+            this.yoggGame.particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * 4,
+                vy: Math.sin(angle) * 4,
+                life: 0.6,
+                color: color
+            });
+        }
+    },
+    
+    cthunGameLoop(timestamp) {
+        if (!this.cthunGame.isRunning) return;
+        
+        const dt = (timestamp - this.cthunGame.lastTime) / 1000;
+        this.cthunGame.lastTime = timestamp;
+        
+        this.updateCthunGame(dt);
+        this.renderCthunGame();
+        
+        this.cthunGame.animationId = requestAnimationFrame((t) => this.cthunGameLoop(t));
+    },
+    
+    updateCthunGame(dt) {
+        // 更新计时器
+        this.cthunGame.timeLeft -= dt;
+        if (this.cthunGame.timeLeft <= 0) {
+            this.endCthunGame(false);
+            return;
+        }
+        
+        // 生成新眼睛
+        this.cthunGame.lastEyeSpawn += dt;
+        const maxEyes = 5 + Math.floor((11 - this.cthunGame.timeLeft) / 3);
+        if (this.cthunGame.lastEyeSpawn >= this.cthunGame.eyeSpawnRate && 
+            (this.cthunGame.eyes.length + this.cthunGame.fakeEyes.length) < maxEyes) {
+            this.spawnCthunEye();
+            this.cthunGame.lastEyeSpawn = 0;
+        }
+        
+        // 更新眼睛（添加移动）
+        this.cthunGame.eyes.forEach(eye => {
+            eye.x += eye.vx;
+            eye.y += eye.vy;
+            eye.pulse += dt * 4;
+            eye.life -= dt;
+            
+            // 边界反弹
+            if (eye.x < 50 || eye.x > 550) eye.vx *= -1;
+            if (eye.y < 50 || eye.y > 350) eye.vy *= -1;
+            
+            // 随机改变方向
+            if (Math.random() > 0.98) {
+                eye.vx = (Math.random() - 0.5) * 2;
+                eye.vy = (Math.random() - 0.5) * 2;
+            }
+        });
+        
+        // 更新假眼睛
+        this.cthunGame.fakeEyes.forEach(eye => {
+            eye.x += eye.vx * 1.2;
+            eye.y += eye.vy * 1.2;
+            eye.pulse += dt * 5;
+            eye.life -= dt;
+            
+            if (eye.x < 50 || eye.x > 550) eye.vx *= -1;
+            if (eye.y < 50 || eye.y > 350) eye.vy *= -1;
+        });
+        
+        // 过滤掉已点击或过期的眼睛
+        this.cthunGame.eyes = this.cthunGame.eyes.filter(eye => !eye.clicked && eye.life > 0);
+        this.cthunGame.fakeEyes = this.cthunGame.fakeEyes.filter(eye => !eye.clicked && eye.life > 0);
+        
+        // 更新触手（添加冲刺机制）
+        this.cthunGame.tentacles.forEach(tentacle => {
+            tentacle.dashTimer -= dt;
+            
+            // 随机冲刺
+            if (tentacle.dashTimer <= 0 && Math.random() > 0.97) {
+                tentacle.dashTimer = 2;
+                tentacle.vx *= 2.5;
+                tentacle.vy *= 2.5;
+            }
+            
+            // 逐渐恢复正常速度
+            const speed = Math.sqrt(tentacle.vx * tentacle.vx + tentacle.vy * tentacle.vy);
+            if (speed > 4 && tentacle.dashTimer <= 0) {
+                tentacle.vx *= 0.9;
+                tentacle.vy *= 0.9;
+            }
+            
+            tentacle.x += tentacle.vx;
+            tentacle.y += tentacle.vy;
+            tentacle.wiggle += 0.2;
+            
+            // 边界反弹
+            if (tentacle.x < -50 || tentacle.x > 650) tentacle.vx *= -1;
+            if (tentacle.y < -50 || tentacle.y > 450) tentacle.vy *= -1;
+            
+            // 更新身体段
+            tentacle.segments.unshift({ x: tentacle.x, y: tentacle.y });
+            if (tentacle.segments.length > 18) tentacle.segments.pop();
+        });
+        
+        // 更新粒子
+        this.cthunGame.particles = this.cthunGame.particles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= dt;
+            p.vx *= 0.95;
+            p.vy *= 0.95;
+            return p.life > 0;
+        });
+        
+        this.updateCthunUI();
+    },
+    
+    renderCthunGame() {
+        const ctx = this.cthunGame.ctx;
+        const canvas = this.cthunGame.canvas;
+        
+        // 清空画布
+        ctx.fillStyle = '#0a0510';
+        ctx.fillRect(0, 0, 600, 400);
+        
+        // 绘制背景 - 克苏恩的混沌领域
+        const gradient = ctx.createRadialGradient(300, 200, 0, 300, 200, 300);
+        gradient.addColorStop(0, '#1a0a2a');
+        gradient.addColorStop(1, '#0a0510');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 600, 400);
+        
+        // 绘制背景眼睛（装饰）
+        ctx.fillStyle = 'rgba(60, 30, 80, 0.1)';
+        for (let i = 0; i < 20; i++) {
+            const x = (i * 73) % 600;
+            const y = (i * 47) % 400;
+            ctx.beginPath();
+            ctx.arc(x, y, 3 + Math.sin(Date.now() / 1000 + i) * 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // 绘制触手
+        this.cthunGame.tentacles.forEach(tentacle => {
+            ctx.save();
+            ctx.strokeStyle = '#5a2a4a';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#8a3a6a';
+            
+            ctx.beginPath();
+            tentacle.segments.forEach((seg, i) => {
+                const wiggle = Math.sin(tentacle.wiggle + i * 0.4) * 5;
+                const x = seg.x + wiggle;
+                const y = seg.y;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            
+            // 触手头
+            ctx.fillStyle = '#7a3a5a';
+            ctx.beginPath();
+            ctx.arc(tentacle.x, tentacle.y, 12, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        });
+        
+        // 绘制假眼睛（在真眼睛下面）
+        this.cthunGame.fakeEyes.forEach(eye => {
+            const pulse = Math.sin(eye.pulse) * 4;
+            
+            ctx.save();
+            ctx.translate(eye.x, eye.y);
+            
+            // 假眼睛有更暗的光晕
+            const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, eye.radius + 8 + pulse);
+            glow.addColorStop(0, 'rgba(90, 60, 80, 0.5)');
+            glow.addColorStop(1, 'rgba(90, 60, 80, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius + 8 + pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 眼球 - 暗红色调
+            ctx.fillStyle = '#3a1a2a';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 虹膜 - 暗紫色
+            ctx.fillStyle = '#6a4a7a';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 瞳孔 - 更大更暗
+            ctx.fillStyle = '#0a050a';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 假眼睛有X形标记
+            ctx.strokeStyle = 'rgba(100, 60, 60, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-eye.radius * 0.3, -eye.radius * 0.3);
+            ctx.lineTo(eye.radius * 0.3, eye.radius * 0.3);
+            ctx.moveTo(eye.radius * 0.3, -eye.radius * 0.3);
+            ctx.lineTo(-eye.radius * 0.3, eye.radius * 0.3);
+            ctx.stroke();
+            
+            ctx.restore();
+        });
+        
+        // 绘制眼睛
+        this.cthunGame.eyes.forEach(eye => {
+            const pulse = Math.sin(eye.pulse) * 3;
+            
+            ctx.save();
+            ctx.translate(eye.x, eye.y);
+            
+            // 外圈光晕 - 更亮
+            const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, eye.radius + 12 + pulse);
+            glow.addColorStop(0, 'rgba(160, 120, 230, 0.7)');
+            glow.addColorStop(1, 'rgba(160, 120, 230, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius + 12 + pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 眼球
+            ctx.fillStyle = '#2a1a3a';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 虹膜 - 更亮
+            ctx.fillStyle = '#a07ae0';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 瞳孔
+            ctx.fillStyle = '#1a0a2a';
+            ctx.beginPath();
+            ctx.arc(0, 0, eye.radius * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 高光
+            ctx.fillStyle = 'rgba(220, 200, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(-eye.radius * 0.25, -eye.radius * 0.25, eye.radius * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        });
+        
+        // 绘制粒子
+        this.cthunGame.particles.forEach(p => {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    },
+    
+    updateCthunUI() {
+        document.getElementById('cthun-timer').textContent = Math.max(0, this.cthunGame.timeLeft).toFixed(1) + 's';
+        document.getElementById('cthun-eyes').textContent = `眼睛: ${this.cthunGame.eyesClicked}/9`;
+    },
+    
+    endCthunGame(victory) {
+        this.cthunGame.isRunning = false;
+        cancelAnimationFrame(this.cthunGame.animationId);
+        this.unbindCthunControls();
+        
+        const resultDiv = document.getElementById('cthun-result');
+        const titleDiv = document.getElementById('cthun-result-title');
+        const descDiv = document.getElementById('cthun-result-desc');
+        
+        resultDiv.classList.add('show');
+        
+        if (victory) {
+            titleDiv.textContent = '凝视成功';
+            titleDiv.style.color = '#8a6aca';
+            descDiv.textContent = '你与克苏恩对视，千眼之神赐予你一枚纹章...';
+            this.cthunGame.onComplete(true, 1);
+        } else {
+            // 失败时扣除理智值
+            titleDiv.textContent = '凝视失败';
+            titleDiv.style.color = '#6a4a6a';
+            descDiv.textContent = `克苏恩的疯狂侵蚀了你...你失去了 ${this.cthunGame.sanityLoss} 点理智！`;
+            this.cthunGame.onComplete(false, this.cthunGame.sanityLoss);
+        }
+    },
+    
+    surrenderCthunGame() {
+        this.endCthunGame(false);
+    },
+    
+    closeCthunGame() {
+        document.getElementById('cthun-game').classList.remove('show');
+        document.getElementById('cthun-result').classList.remove('show');
+    },
+    
+    // ==================== 克苏恩小游戏集成到理智损失场景 ====================
+    handleSanityActionWithGame(actionType, sanityLoss, narrativeText) {
+        this.showNarrative(narrativeText);
+        this.showNarrative('【克苏恩之眼】千眼之神的凝视正在逼近...');
+        
+        this.startCthunGame(sanityLoss, (victory, value) => {
+            if (victory) {
+                // 胜利获得纹章
+                this.state.inventory.push('cthun_emblem');
+                this.state.cthunEmblemCount++;
+                this.renderInventory();
+                this.updateCthunEmblemCounter();
+                this.showNarrative('克苏恩赐予你一枚纹章...千眼之神的印记！');
+                this.showInsight('收集5枚纹章，克苏恩将帮助你抵抗克苏鲁的同化...', true);
+            } else {
+                // 失败扣除理智
+                this.changeSanity(-value);
+                this.showNarrative(`你失去了 ${value} 点理智！`);
+            }
+            this.updateHUD();
+            this.renderLocation();
+        });
+    },
+    
+    updateCthunEmblemCounter() {
+        const counter = document.getElementById('cthun-emblem-counter');
+        const num = document.getElementById('cthun-emblem-num');
+        
+        if (this.state.cthunEmblemCount > 0) {
+            counter.style.display = 'block';
+            num.textContent = this.cthunEmblemCount;
+        }
+    }
+};
+
+window.game = Game;
+window.onload = () => Game.init();
+</script>
+</body>
+</html>
